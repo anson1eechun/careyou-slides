@@ -1,0 +1,7 @@
+node_modules
+dist
+.DS_Store
+.claude/settings.local.json
+# 本機工作檔：humanize-ppt 規劃與 QA、沒用到的截圖
+humanize/
+assets/spare-screenshots/
