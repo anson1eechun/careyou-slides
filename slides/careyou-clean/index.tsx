@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { DesignSystem, Page, SlideMeta } from '@open-slide/core';
 import { Step, Steps, useSlidePageNumber } from '@open-slide/core';
 import doctorParams from './assets/doctor-params-right.jpg';
@@ -267,6 +267,9 @@ const SkeletonFigure = ({
   highlight = [],
   color = teal,
   faint = false,
+  points = KP,
+  boldHead = false,
+  opacity,
 }: {
   width: number;
   height: number;
@@ -274,12 +277,32 @@ const SkeletonFigure = ({
   highlight?: number[];
   color?: string;
   faint?: boolean;
+  points?: [number, number][];
+  boldHead?: boolean;
+  opacity?: number;
 }) => {
+  const KP = points;
   const hi = new Set(highlight);
+  const headX = KP[0][0];
+  const headY = KP[0][1] + 2;
+  const neckX = (KP[11][0] + KP[12][0]) / 2;
+  const neckY = (KP[11][1] + KP[12][1]) / 2;
   const isHiPair = (a: number, b: number) => hi.has(a) && hi.has(b) && Math.abs(a - b) === 2;
   return (
-    <svg viewBox="0 0 420 860" width={width} height={height} style={{ opacity: faint ? 0.32 : 1, display: 'block' }}>
-      <ellipse cx={210} cy={94} rx={58} ry={70} fill="none" stroke={tealMid} strokeWidth={2} strokeDasharray="6 7" />
+    <svg
+      viewBox="0 0 420 860"
+      width={width}
+      height={height}
+      style={{ opacity: opacity ?? (faint ? 0.32 : 1), display: 'block', overflow: 'visible' }}
+    >
+      {boldHead ? (
+        <>
+          <line x1={headX} y1={headY + 66} x2={neckX} y2={neckY} stroke={color} strokeWidth={7} strokeLinecap="round" />
+          <ellipse cx={headX} cy={headY} rx={60} ry={70} fill={tealSoft} stroke={color} strokeWidth={6} />
+        </>
+      ) : (
+        <ellipse cx={210} cy={94} rx={58} ry={70} fill="none" stroke={tealMid} strokeWidth={2} strokeDasharray="6 7" />
+      )}
       {PAIRS.map(([a, b]) => (
         <line
           key={`${a}-${b}`}
@@ -287,8 +310,8 @@ const SkeletonFigure = ({
           y1={KP[a][1]}
           x2={KP[b][0]}
           y2={KP[b][1]}
-          stroke={isHiPair(a, b) ? amberFill : a <= 10 ? tealMid : color}
-          strokeWidth={isHiPair(a, b) ? 9 : a <= 10 ? 2.5 : 5}
+          stroke={isHiPair(a, b) ? amberFill : a <= 10 && !boldHead ? tealMid : color}
+          strokeWidth={isHiPair(a, b) ? 9 : a <= 10 ? (boldHead ? 4 : 2.5) : 5}
           strokeLinecap="round"
         />
       ))}
@@ -297,9 +320,9 @@ const SkeletonFigure = ({
           key={i}
           cx={x}
           cy={y}
-          r={hi.has(i) ? 11 : i <= 10 ? 5 : 8}
+          r={hi.has(i) ? 11 : i <= 10 ? (boldHead ? 7 : 5) : 8}
           fill={hi.has(i) ? amberFill : card}
-          stroke={hi.has(i) ? card : i <= 10 ? tealMid : color}
+          stroke={hi.has(i) ? card : i <= 10 && !boldHead ? tealMid : color}
           strokeWidth={3}
         />
       ))}
@@ -331,12 +354,125 @@ const SkeletonFigure = ({
   );
 };
 
+
+/* ---------- animated skeleton (cover + section pages) ---------- */
+
+type Motion = 'squat' | 'raise' | 'abduct' | 'march' | 'wave';
+
+const useClock = () => {
+  const [t, setT] = useState(0.35);
+  useEffect(() => {
+    let id = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      setT(0.35 + (now - t0) / 1000);
+      id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return t;
+};
+
+const rad = (d: number) => (d * Math.PI) / 180;
+
+// rotate point p around pivot c by deg (screen coords, y down; negative = counter-clockwise on screen)
+const rot = (p: [number, number], c: [number, number], deg: number): [number, number] => {
+  const dx = p[0] - c[0];
+  const dy = p[1] - c[1];
+  const k = rad(deg);
+  return [c[0] + dx * Math.cos(k) - dy * Math.sin(k), c[1] + dx * Math.sin(k) + dy * Math.cos(k)];
+};
+
+// arm chains: shoulder, elbow, wrist, hand points (BlazePose indices)
+const ARM_R = { sh: 11, el: 13, hand: [15, 17, 19, 21] }; // figure's left arm = screen right
+const ARM_L = { sh: 12, el: 14, hand: [16, 18, 20, 22] }; // figure's right arm = screen left
+
+const poseArm = (P: [number, number][], arm: typeof ARM_R, side: 1 | -1, upper: number, fore: number) => {
+  const sh = P[arm.sh];
+  P[arm.el] = rot(P[arm.el], sh, -side * upper);
+  for (const i of arm.hand) P[i] = rot(P[i], sh, -side * upper);
+  const el = P[arm.el];
+  for (const i of arm.hand) P[i] = rot(P[i], el, -side * fore);
+};
+
+const posePoints = (motion: Motion, w: number, alt: number): [number, number][] => {
+  const P = KP.map(([x, y]) => [x, y] as [number, number]);
+  // legs / body height
+  if (motion === 'squat') {
+    const drop = 120 * w;
+    for (let i = 0; i <= 24; i++) P[i] = [P[i][0], P[i][1] + drop];
+    P[25] = [P[25][0] + 42 * w, P[25][1] + drop * 0.45];
+    P[26] = [P[26][0] - 42 * w, P[26][1] + drop * 0.45];
+  }
+  if (motion === 'march') {
+    const lift = [Math.max(0, alt), Math.max(0, -alt)];
+    [[25, 27, 29, 31], [26, 28, 30, 32]].forEach(([kn, ...foot], j) => {
+      const l = lift[j];
+      P[kn] = [P[kn][0], P[kn][1] - 120 * l];
+      for (const f of foot) P[f] = [P[f][0], P[f][1] - 150 * l];
+    });
+  }
+  // arms: angles away from hanging-down, outward
+  if (motion === 'raise') poseArm(P, ARM_R, 1, 150 * w, 10 * w);
+  if (motion === 'abduct') {
+    poseArm(P, ARM_R, 1, 135 * w, 0);
+    poseArm(P, ARM_L, -1, 135 * w, 0);
+  }
+  if (motion === 'squat') {
+    poseArm(P, ARM_R, 1, 60 * w, 0);
+    poseArm(P, ARM_L, -1, 60 * w, 0);
+  }
+  if (motion === 'wave') poseArm(P, ARM_R, 1, 115, 25 + 22 * alt);
+  if (motion === 'march') {
+    poseArm(P, ARM_R, 1, 18 * Math.max(0, -alt), 15 * Math.max(0, -alt));
+    poseArm(P, ARM_L, -1, 18 * Math.max(0, alt), 15 * Math.max(0, alt));
+  }
+  return P;
+};
+
+const MOTION_HI: Record<Motion, number[]> = {
+  squat: [23, 25, 27],
+  march: [23, 25, 27, 24, 26, 28],
+  raise: [11, 13, 15],
+  abduct: [11, 13, 15, 12, 14, 16],
+  wave: [11, 13, 15],
+};
+
+const AnimatedSkeleton = ({
+  motion,
+  width,
+  height,
+  soft = false,
+}: {
+  motion: Motion;
+  width: number;
+  height: number;
+  soft?: boolean;
+}) => {
+  const t = useClock();
+  const w = (Math.sin((t / 2.8) * Math.PI * 2 - Math.PI / 2) + 1) / 2; // 0..1..0
+  const alt = Math.sin((t / 2.4) * Math.PI * 2); // -1..1
+  return (
+    <SkeletonFigure
+      width={width}
+      height={height}
+      points={posePoints(motion, w, alt)}
+      highlight={MOTION_HI[motion]}
+      boldHead
+      opacity={soft ? 0.6 : 1}
+    />
+  );
+};
+
+const SECTION_MOTION: Record<string, Motion> = { '01': 'raise', '02': 'abduct', '03': 'squat', '04': 'march', '05': 'wave', '06': 'abduct' };
+
 /* ---------- section divider ---------- */
 
 const SectionPage = ({ n, title, q }: { n: string; title: string; q: string }) => (
   <Frame>
-    <div style={{ position: 'absolute', right: 150, top: 120 }}>
-      <SkeletonFigure width={380} height={778} faint />
+    <div style={{ position: 'absolute', right: 150, top: 130 }}>
+      <AnimatedSkeleton motion={SECTION_MOTION[n] ?? 'abduct'} width={380} height={778} soft />
     </div>
     <div
       style={{
@@ -388,11 +524,15 @@ const TeamBlock = () => (
   </div>
 );
 
-const HeroShell = ({ children }: { children: ReactNode }) => (
+const HeroShell = ({ children, motion }: { children: ReactNode; motion?: Motion }) => (
   <div style={{ ...fill, position: 'relative', background: 'var(--osd-bg)', color: 'var(--osd-text)' }}>
     <div style={{ position: 'absolute', right: -140, top: -60, width: 920, height: 920, borderRadius: '50%', background: tealSoft }} />
     <div style={{ position: 'absolute', right: 200, top: 140 }}>
-      <SkeletonFigure width={390} height={798} highlight={[23, 25, 27]} />
+      {motion ? (
+        <AnimatedSkeleton motion={motion} width={390} height={798} />
+      ) : (
+        <SkeletonFigure width={390} height={798} highlight={[23, 25, 27]} />
+      )}
     </div>
     {children}
   </div>
@@ -401,7 +541,7 @@ const HeroShell = ({ children }: { children: ReactNode }) => (
 /* ================= 01 問題與做法 ================= */
 
 const Cover: Page = () => (
-  <HeroShell>
+  <HeroShell motion="squat">
     <div style={{ position: 'absolute', left: 140, top: 150, width: 1100 }}>
       <div style={{ fontSize: 30, color: amber, letterSpacing: '0.18em', fontWeight: 600 }}>
         逢甲大學資訊工程學系 · 專題研究
