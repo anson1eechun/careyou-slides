@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { DesignSystem, Page, SlideMeta } from '@open-slide/core';
 import { Step, Steps, useSlidePageNumber } from '@open-slide/core';
 import doctorParams from './assets/doctor-params-right.jpg';
@@ -8,6 +8,8 @@ import islandMap from './assets/island-map.jpg';
 import liveExtend from './assets/live-extend.jpg';
 import liveFlex from './assets/live-flex.jpg';
 import resultShot from './assets/result.jpg';
+import systemArch from './assets/system-architecture.png';
+import trainingFlow from './assets/training-flow.png';
 
 export const design: DesignSystem = {
   palette: { bg: '#F7F2EA', text: '#22302F', accent: '#0F766E' },
@@ -26,7 +28,7 @@ const amberSoft = '#FBEAD3';
 const tealSoft = '#E2F0EB';
 const tealMid = '#9CCFC2';
 const tealDeep = '#0B5A54';
-const muted = '#5F6866';
+const muted = '#3E4644';
 const line = '#E2D8CA';
 const card = '#FFFDF8';
 const codeBg = '#22302F';
@@ -36,6 +38,7 @@ const rose = '#B0456A';
 const teal = '#0F766E';
 const skySoft = '#E4EEF7';
 const roseSoft = '#F7E6EC';
+const shadow = 'rgba(60, 48, 30, 0.07)';
 const mono = '"SF Mono", Menlo, Consolas, monospace';
 const mathFont = '"Times New Roman", "Songti TC", serif';
 const PAD = 120;
@@ -60,7 +63,7 @@ const Footer = () => {
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        fontSize: 20,
+        fontSize: 22,
         color: muted,
         letterSpacing: '0.04em',
       }}
@@ -73,8 +76,9 @@ const Footer = () => {
   );
 };
 
+// textWrap 'pretty' keeps CJK lines from ending on a single orphan character.
 const Frame = ({ children, bg = 'var(--osd-bg)' }: { children: ReactNode; bg?: string }) => (
-  <div style={{ ...fill, position: 'relative', background: bg, color: 'var(--osd-text)' }}>
+  <div style={{ ...fill, textWrap: 'pretty', position: 'relative', background: bg, color: 'var(--osd-text)' }}>
     {children}
     <Footer />
   </div>
@@ -90,7 +94,7 @@ const Head = ({ eyebrow, title }: { eyebrow: string; title: string }) => (
         display: 'flex',
         alignItems: 'center',
         gap: 16,
-        fontSize: 24,
+        fontSize: 28,
         fontWeight: 600,
         color: 'var(--osd-accent)',
         letterSpacing: '0.12em',
@@ -125,7 +129,7 @@ const Card = ({ children, style }: { children: ReactNode; style?: React.CSSPrope
       border: `1px solid ${line}`,
       borderRadius: 'var(--osd-radius)',
       padding: '32px 36px',
-      boxShadow: '0 6px 18px rgba(60, 48, 30, 0.06)',
+      boxShadow: `0 6px 18px ${shadow}`,
       boxSizing: 'border-box',
       ...style,
     }}
@@ -154,7 +158,7 @@ const Shot = ({
       borderRadius: 14,
       overflow: 'hidden',
       background: '#fff',
-      boxShadow: '0 18px 40px rgba(60, 48, 30, 0.16), 0 0 0 1px rgba(60, 48, 30, 0.08)',
+      boxShadow: `0 18px 40px ${shadow}, 0 0 0 1px ${line}`,
       flexShrink: 0,
     }}
   >
@@ -174,7 +178,7 @@ const Pill = ({ children, color = 'var(--osd-accent)', bg = tealSoft }: { childr
       borderRadius: 999,
       background: bg,
       color,
-      fontSize: 22,
+      fontSize: 24,
       fontWeight: 600,
       letterSpacing: '0.06em',
       whiteSpace: 'nowrap',
@@ -261,8 +265,11 @@ const SkeletonFigure = ({
   height,
   labels = false,
   highlight = [],
-  color = '#0F766E',
+  color = teal,
   faint = false,
+  points = KP,
+  boldHead = false,
+  opacity,
 }: {
   width: number;
   height: number;
@@ -270,12 +277,32 @@ const SkeletonFigure = ({
   highlight?: number[];
   color?: string;
   faint?: boolean;
+  points?: [number, number][];
+  boldHead?: boolean;
+  opacity?: number;
 }) => {
+  const KP = points;
   const hi = new Set(highlight);
+  const headX = KP[0][0];
+  const headY = KP[0][1] + 2;
+  const neckX = (KP[11][0] + KP[12][0]) / 2;
+  const neckY = (KP[11][1] + KP[12][1]) / 2;
   const isHiPair = (a: number, b: number) => hi.has(a) && hi.has(b) && Math.abs(a - b) === 2;
   return (
-    <svg viewBox="0 0 420 860" width={width} height={height} style={{ opacity: faint ? 0.32 : 1, display: 'block' }}>
-      <ellipse cx={210} cy={94} rx={58} ry={70} fill="none" stroke={tealMid} strokeWidth={2} strokeDasharray="6 7" />
+    <svg
+      viewBox="0 0 420 860"
+      width={width}
+      height={height}
+      style={{ opacity: opacity ?? (faint ? 0.32 : 1), display: 'block', overflow: 'visible' }}
+    >
+      {boldHead ? (
+        <>
+          <line x1={headX} y1={headY + 66} x2={neckX} y2={neckY} stroke={color} strokeWidth={7} strokeLinecap="round" />
+          <ellipse cx={headX} cy={headY} rx={60} ry={70} fill={tealSoft} stroke={color} strokeWidth={6} />
+        </>
+      ) : (
+        <ellipse cx={210} cy={94} rx={58} ry={70} fill="none" stroke={tealMid} strokeWidth={2} strokeDasharray="6 7" />
+      )}
       {PAIRS.map(([a, b]) => (
         <line
           key={`${a}-${b}`}
@@ -283,8 +310,8 @@ const SkeletonFigure = ({
           y1={KP[a][1]}
           x2={KP[b][0]}
           y2={KP[b][1]}
-          stroke={isHiPair(a, b) ? amberFill : a <= 10 ? tealMid : color}
-          strokeWidth={isHiPair(a, b) ? 9 : a <= 10 ? 2.5 : 5}
+          stroke={isHiPair(a, b) ? amberFill : a <= 10 && !boldHead ? tealMid : color}
+          strokeWidth={isHiPair(a, b) ? 9 : a <= 10 ? (boldHead ? 4 : 2.5) : 5}
           strokeLinecap="round"
         />
       ))}
@@ -293,9 +320,9 @@ const SkeletonFigure = ({
           key={i}
           cx={x}
           cy={y}
-          r={hi.has(i) ? 11 : i <= 10 ? 5 : 8}
-          fill={hi.has(i) ? amberFill : '#fff'}
-          stroke={hi.has(i) ? '#fff' : i <= 10 ? tealMid : color}
+          r={hi.has(i) ? 11 : i <= 10 ? (boldHead ? 7 : 5) : 8}
+          fill={hi.has(i) ? amberFill : card}
+          stroke={hi.has(i) ? card : i <= 10 && !boldHead ? tealMid : color}
           strokeWidth={3}
         />
       ))}
@@ -312,14 +339,14 @@ const SkeletonFigure = ({
               fontSize={22}
               fontFamily={mono}
               fontWeight={hi.has(i) ? 700 : 500}
-              fill={hi.has(i) ? amber : '#3E4B49'}
+              fill={hi.has(i) ? amber : muted}
             >
               {i}
             </text>
           );
         })}
       {labels && (
-        <text x={280} y={40} fontSize={22} fontFamily={mono} fill="#3E4B49">
+        <text x={280} y={40} fontSize={22} fontFamily={mono} fill={muted}>
           0–10
         </text>
       )}
@@ -327,12 +354,125 @@ const SkeletonFigure = ({
   );
 };
 
+
+/* ---------- animated skeleton (cover + section pages) ---------- */
+
+type Motion = 'squat' | 'raise' | 'abduct' | 'march' | 'wave';
+
+const useClock = () => {
+  const [t, setT] = useState(0.35);
+  useEffect(() => {
+    let id = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      setT(0.35 + (now - t0) / 1000);
+      id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return t;
+};
+
+const rad = (d: number) => (d * Math.PI) / 180;
+
+// rotate point p around pivot c by deg (screen coords, y down; negative = counter-clockwise on screen)
+const rot = (p: [number, number], c: [number, number], deg: number): [number, number] => {
+  const dx = p[0] - c[0];
+  const dy = p[1] - c[1];
+  const k = rad(deg);
+  return [c[0] + dx * Math.cos(k) - dy * Math.sin(k), c[1] + dx * Math.sin(k) + dy * Math.cos(k)];
+};
+
+// arm chains: shoulder, elbow, wrist, hand points (BlazePose indices)
+const ARM_R = { sh: 11, el: 13, hand: [15, 17, 19, 21] }; // figure's left arm = screen right
+const ARM_L = { sh: 12, el: 14, hand: [16, 18, 20, 22] }; // figure's right arm = screen left
+
+const poseArm = (P: [number, number][], arm: typeof ARM_R, side: 1 | -1, upper: number, fore: number) => {
+  const sh = P[arm.sh];
+  P[arm.el] = rot(P[arm.el], sh, -side * upper);
+  for (const i of arm.hand) P[i] = rot(P[i], sh, -side * upper);
+  const el = P[arm.el];
+  for (const i of arm.hand) P[i] = rot(P[i], el, -side * fore);
+};
+
+const posePoints = (motion: Motion, w: number, alt: number): [number, number][] => {
+  const P = KP.map(([x, y]) => [x, y] as [number, number]);
+  // legs / body height
+  if (motion === 'squat') {
+    const drop = 120 * w;
+    for (let i = 0; i <= 24; i++) P[i] = [P[i][0], P[i][1] + drop];
+    P[25] = [P[25][0] + 42 * w, P[25][1] + drop * 0.45];
+    P[26] = [P[26][0] - 42 * w, P[26][1] + drop * 0.45];
+  }
+  if (motion === 'march') {
+    const lift = [Math.max(0, alt), Math.max(0, -alt)];
+    [[25, 27, 29, 31], [26, 28, 30, 32]].forEach(([kn, ...foot], j) => {
+      const l = lift[j];
+      P[kn] = [P[kn][0], P[kn][1] - 120 * l];
+      for (const f of foot) P[f] = [P[f][0], P[f][1] - 150 * l];
+    });
+  }
+  // arms: angles away from hanging-down, outward
+  if (motion === 'raise') poseArm(P, ARM_R, 1, 150 * w, 10 * w);
+  if (motion === 'abduct') {
+    poseArm(P, ARM_R, 1, 135 * w, 0);
+    poseArm(P, ARM_L, -1, 135 * w, 0);
+  }
+  if (motion === 'squat') {
+    poseArm(P, ARM_R, 1, 60 * w, 0);
+    poseArm(P, ARM_L, -1, 60 * w, 0);
+  }
+  if (motion === 'wave') poseArm(P, ARM_R, 1, 115, 25 + 22 * alt);
+  if (motion === 'march') {
+    poseArm(P, ARM_R, 1, 18 * Math.max(0, -alt), 15 * Math.max(0, -alt));
+    poseArm(P, ARM_L, -1, 18 * Math.max(0, alt), 15 * Math.max(0, alt));
+  }
+  return P;
+};
+
+const MOTION_HI: Record<Motion, number[]> = {
+  squat: [23, 25, 27],
+  march: [23, 25, 27, 24, 26, 28],
+  raise: [11, 13, 15],
+  abduct: [11, 13, 15, 12, 14, 16],
+  wave: [11, 13, 15],
+};
+
+const AnimatedSkeleton = ({
+  motion,
+  width,
+  height,
+  soft = false,
+}: {
+  motion: Motion;
+  width: number;
+  height: number;
+  soft?: boolean;
+}) => {
+  const t = useClock();
+  const w = (Math.sin((t / 2.8) * Math.PI * 2 - Math.PI / 2) + 1) / 2; // 0..1..0
+  const alt = Math.sin((t / 2.4) * Math.PI * 2); // -1..1
+  return (
+    <SkeletonFigure
+      width={width}
+      height={height}
+      points={posePoints(motion, w, alt)}
+      highlight={MOTION_HI[motion]}
+      boldHead
+      opacity={soft ? 0.6 : 1}
+    />
+  );
+};
+
+const SECTION_MOTION: Record<string, Motion> = { '01': 'raise', '02': 'abduct', '03': 'squat', '04': 'march', '05': 'wave', '06': 'abduct' };
+
 /* ---------- section divider ---------- */
 
 const SectionPage = ({ n, title, q }: { n: string; title: string; q: string }) => (
   <Frame>
-    <div style={{ position: 'absolute', right: 150, top: 120 }}>
-      <SkeletonFigure width={380} height={778} faint />
+    <div style={{ position: 'absolute', right: 150, top: 130 }}>
+      <AnimatedSkeleton motion={SECTION_MOTION[n] ?? 'abduct'} width={380} height={778} soft />
     </div>
     <div
       style={{
@@ -370,26 +510,40 @@ const SectionPage = ({ n, title, q }: { n: string; title: string; q: string }) =
   </Frame>
 );
 
+/* ---------- cover / thanks shell ---------- */
+
+const TeamBlock = () => (
+  <div style={{ fontSize: 32, lineHeight: 1.8 }}>
+    <div>
+      <span style={{ color: muted, marginRight: 28 }}>指導教授</span>林峰正 老師
+    </div>
+    <div>
+      <span style={{ color: muted, marginRight: 28, letterSpacing: '0.5em' }}>組員</span>
+      張溱銍　郭秉庸　魏彣峰　李鈞盛
+    </div>
+  </div>
+);
+
+const HeroShell = ({ children, motion }: { children: ReactNode; motion?: Motion }) => (
+  <div style={{ ...fill, position: 'relative', background: 'var(--osd-bg)', color: 'var(--osd-text)' }}>
+    <div style={{ position: 'absolute', right: -140, top: -60, width: 920, height: 920, borderRadius: '50%', background: tealSoft }} />
+    <div style={{ position: 'absolute', right: 200, top: 140 }}>
+      {motion ? (
+        <AnimatedSkeleton motion={motion} width={390} height={798} />
+      ) : (
+        <SkeletonFigure width={390} height={798} highlight={[23, 25, 27]} />
+      )}
+    </div>
+    {children}
+  </div>
+);
+
 /* ================= 01 問題與做法 ================= */
 
 const Cover: Page = () => (
-  <div style={{ ...fill, position: 'relative', background: 'var(--osd-bg)', color: 'var(--osd-text)' }}>
-    <div
-      style={{
-        position: 'absolute',
-        right: -140,
-        top: -60,
-        width: 920,
-        height: 920,
-        borderRadius: '50%',
-        background: tealSoft,
-      }}
-    />
-    <div style={{ position: 'absolute', right: 200, top: 140 }}>
-      <SkeletonFigure width={390} height={798} highlight={[23, 25, 27]} />
-    </div>
+  <HeroShell motion="squat">
     <div style={{ position: 'absolute', left: 140, top: 150, width: 1100 }}>
-      <div style={{ fontSize: 26, color: amber, letterSpacing: '0.18em', fontWeight: 600 }}>
+      <div style={{ fontSize: 30, color: amber, letterSpacing: '0.18em', fontWeight: 600 }}>
         逢甲大學資訊工程學系 · 專題研究
       </div>
       <h1
@@ -411,17 +565,11 @@ const Cover: Page = () => (
       <p style={{ margin: '40px 0 0', fontSize: 36, color: muted, lineHeight: 1.5 }}>
         倍伴練：一台 iPad，在家看懂你的復健動作
       </p>
-      <div style={{ marginTop: 64, fontSize: 28, lineHeight: 1.8 }}>
-        <div>
-          <span style={{ color: muted, marginRight: 28 }}>指導教授</span>林峰正 老師
-        </div>
-        <div>
-          <span style={{ color: muted, marginRight: 28, letterSpacing: '0.5em' }}>組員</span>
-          張溱銍　郭秉庸　魏彣峰　李鈞盛
-        </div>
+      <div style={{ marginTop: 64 }}>
+        <TeamBlock />
       </div>
     </div>
-  </div>
+  </HeroShell>
 );
 
 const AgendaRow = ({ n, title, desc, core = false }: { n: string; title: string; desc: string; core?: boolean }) => (
@@ -446,8 +594,7 @@ const AgendaRow = ({ n, title, desc, core = false }: { n: string; title: string;
       {n}
     </div>
     <div style={{ flex: 1 }}>
-      <div style={{ fontSize: 40, fontWeight: 700 }}>{title}</div>
-      <div style={{ fontSize: 26, color: muted, marginTop: 6 }}>{desc}</div>
+      <div style={{ fontSize: 46, fontWeight: 700 }}>{title}</div>
     </div>
     {core && (
       <Pill color={amber} bg={amberSoft}>
@@ -472,7 +619,7 @@ const Agenda: Page = () => (
 );
 
 const Stat = ({ value, label, note }: { value: string; label: string; note: string }) => (
-  <Card style={{ width: 533, height: 300, padding: '40px 40px' }}>
+  <Card style={{ width: 533, height: 300, padding: '0 44px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
     <div
       style={{
         fontFamily: 'var(--osd-font-display)',
@@ -484,8 +631,7 @@ const Stat = ({ value, label, note }: { value: string; label: string; note: stri
     >
       {value}
     </div>
-    <div style={{ fontSize: 32, fontWeight: 700, marginTop: 16 }}>{label}</div>
-    <div style={{ fontSize: 24, color: muted, marginTop: 8 }}>{note}</div>
+    <div style={{ fontSize: 36, fontWeight: 700, marginTop: 16 }}>{label}</div>
   </Card>
 );
 
@@ -517,26 +663,39 @@ const Background: Page = () => (
         代償動作會讓有效作功下降約 <b style={{ color: amber }}>30%–40%</b>，治療師又不可能每天到府。
       </p>
     </Card>
-    <p style={{ position: 'absolute', left: PAD, top: 900, margin: 0, fontSize: 20, color: muted }}>
-      資料：國家發展委員會人口推估（2024）；Levin et al. (2015)；專題書面報告第一、三章
-    </p>
   </Frame>
 );
 
 const Barrier = ({
   x,
+  n,
   tag,
   title,
   big,
   children,
 }: {
   x: number;
+  n: string;
   tag: string;
   title: string;
   big?: string;
   children: ReactNode;
 }) => (
-  <Card style={{ position: 'absolute', left: x, top: 262, width: 533, height: 640, padding: '40px 40px' }}>
+  <Card style={{ position: 'absolute', left: x, top: 262, width: 533, height: 640, padding: '44px 44px' }}>
+    <div
+      style={{
+        position: 'absolute',
+        right: 32,
+        bottom: 4,
+        fontFamily: 'var(--osd-font-display)',
+        fontSize: 140,
+        fontWeight: 700,
+        lineHeight: 1,
+        color: tealSoft,
+      }}
+    >
+      {n}
+    </div>
     <Pill color={amber} bg={amberSoft}>
       {tag}
     </Pill>
@@ -555,7 +714,7 @@ const Barrier = ({
         {big}
       </div>
     )}
-    <ul style={{ listStyleType: 'disc', margin: '24px 0 0', paddingLeft: 30, fontSize: 28, lineHeight: 1.6 }}>{children}</ul>
+    <ul style={{ position: 'relative', listStyleType: 'disc', margin: '28px 0 0', paddingLeft: 30, fontSize: 32, lineHeight: 1.65 }}>{children}</ul>
   </Card>
 );
 
@@ -564,21 +723,21 @@ const Barriers: Page = () => (
     <Head eyebrow="01 問題與做法" title="現有方案卡在三個門檻" />
     <Steps>
       <Step>
-        <Barrier x={120} tag="硬體" title="設備太重">
+        <Barrier x={120} n="01" tag="硬體" title="設備太重">
           <li>Kinect、VIVE Tracker、穿戴式感測器</li>
           <li>要買、要空間、要配戴與校正</li>
           <li>一般家庭很難長期擺著用</li>
         </Barrier>
       </Step>
       <Step>
-        <Barrier x={693} tag="隱私" title="影像要上雲">
+        <Barrier x={693} n="02" tag="隱私" title="影像要上雲">
           <li>雲端分析受網路延遲影響</li>
           <li>在家被拍，影像還要上傳</li>
           <li>隱私是長輩採用居家照護科技的首要障礙</li>
         </Barrier>
       </Step>
       <Step>
-        <Barrier x={1266} tag="語言" title="聽不懂" big="65.9%">
+        <Barrier x={1266} n="03" tag="語言" title="聽不懂" big="65.9%">
           <li>65 歲以上日常主要說閩南語</li>
           <li>現有 App 語音多半只有國語或英語</li>
         </Barrier>
@@ -687,7 +846,7 @@ const Compare: Page = () => (
 );
 
 const Principle = ({ n, title, body, solves }: { n: string; title: string; body: string; solves: string }) => (
-  <Card style={{ width: 533, height: 330, padding: '36px 40px' }}>
+  <Card style={{ width: 533, height: 360, padding: '40px 42px' }}>
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
       <NumDot n={n} size={56} />
       <Pill color={amber} bg={amberSoft}>
@@ -695,7 +854,7 @@ const Principle = ({ n, title, body, solves }: { n: string; title: string; body:
       </Pill>
     </div>
     <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 44, fontWeight: 700, marginTop: 22 }}>{title}</div>
-    <p style={{ margin: '14px 0 0', fontSize: 28, lineHeight: 1.55 }}>{body}</p>
+    <p style={{ margin: '14px 0 0', fontSize: 32, lineHeight: 1.55 }}>{body}</p>
   </Card>
 );
 
@@ -706,7 +865,7 @@ const Chip = ({ children }: { children: ReactNode }) => (
       borderRadius: 999,
       background: card,
       border: `2px solid ${tealMid}`,
-      fontSize: 28,
+      fontSize: 32,
       whiteSpace: 'nowrap',
     }}
   >
@@ -722,9 +881,27 @@ const Approach: Page = () => (
       <Principle n="2" title="影像不出裝置" body="偵測、角度、計次都在 iPad 上做，雲端只收結果。" solves="隱私門檻" />
       <Principle n="3" title="看得懂、聽得懂" body="大字、大按鈕、高對比，國語與台語語音教練。" solves="語言門檻" />
     </div>
-    <div style={{ position: 'absolute', left: PAD, right: PAD, top: 650 }}>
-      <div style={{ fontSize: 26, color: amber, fontWeight: 700, letterSpacing: '0.1em' }}>研究範圍</div>
-      <div style={{ display: 'flex', gap: 18, marginTop: 22, flexWrap: 'wrap' }}>
+    <Card
+      style={{
+        position: 'absolute',
+        left: PAD,
+        right: PAD,
+        top: 668,
+        height: 210,
+        padding: '0 44px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 44,
+      }}
+    >
+      <div style={{ flexShrink: 0, width: 170 }}>
+        <div style={{ fontSize: 24, color: muted, letterSpacing: '0.1em' }}>研究範圍</div>
+        <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 40, fontWeight: 700, color: amber, marginTop: 6 }}>
+          六個動作
+        </div>
+      </div>
+      <div style={{ width: 2, alignSelf: 'stretch', margin: '44px 0', background: line }} />
+      <div style={{ flex: 1, display: 'flex', justifyContent: 'space-between' }}>
         <Chip>膝關節屈伸</Chip>
         <Chip>坐姿膝伸直</Chip>
         <Chip>坐到站</Chip>
@@ -732,17 +909,13 @@ const Approach: Page = () => (
         <Chip>橋式</Chip>
         <Chip>肩關節外展</Chip>
       </div>
-      <p style={{ margin: '34px 0 0', fontSize: 26, color: muted, lineHeight: 1.6 }}>
-        都是單一鏡頭在 2D 平面就判斷得出來的大關節動作。
-        <br />
-        系統定位為居家復健輔助與遠端追蹤，不取代醫師診斷與物理治療師評估。
-      </p>
-    </div>
+    </Card>
   </Frame>
 );
 
 /* ================= 02 邊緣端骨架感知 ================= */
 
+const Sec01: Page = () => <SectionPage n="01" title="問題與做法" q="居家復健，到底卡在哪裡？" />;
 const Sec02: Page = () => <SectionPage n="02" title="邊緣端骨架感知" q="影像不出裝置，要怎麼做到即時？" />;
 
 const FlowBox = ({ n, title, sub }: { n: string; title: string; sub: string }) => (
@@ -754,7 +927,7 @@ const FlowBox = ({ n, title, sub }: { n: string; title: string; sub: string }) =
       height: 88,
       padding: '0 24px',
       borderRadius: 14,
-      background: '#fff',
+      background: card,
       border: `1px solid ${line}`,
       boxSizing: 'border-box',
     }}
@@ -762,13 +935,12 @@ const FlowBox = ({ n, title, sub }: { n: string; title: string; sub: string }) =
     <NumDot n={n} size={44} />
     <div>
       <div style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.2 }}>{title}</div>
-      <div style={{ fontSize: 22, color: muted, marginTop: 4, fontFamily: mono }}>{sub}</div>
     </div>
   </div>
 );
 
 const Down = () => (
-  <div style={{ height: 24, display: 'flex', justifyContent: 'center', color: tealMid, fontSize: 20, lineHeight: '24px' }}>
+  <div style={{ height: 24, display: 'flex', justifyContent: 'center', color: tealMid, fontSize: 22, lineHeight: '24px' }}>
     ▼
   </div>
 );
@@ -776,7 +948,7 @@ const Down = () => (
 const CloudRow = ({ name, desc }: { name: string; desc: string }) => (
   <div style={{ display: 'flex', alignItems: 'baseline', gap: 20, padding: '14px 0', borderBottom: `1px solid ${line}` }}>
     <span style={{ fontFamily: mono, fontSize: 24, fontWeight: 700, width: 250, flexShrink: 0 }}>{name}</span>
-    <span style={{ fontSize: 24, color: muted }}>{desc}</span>
+    <span style={{ fontSize: 28, color: muted }}>{desc}</span>
   </div>
 );
 
@@ -813,13 +985,12 @@ const Architecture: Page = () => (
     </Card>
 
     <div style={{ position: 'absolute', left: 880, top: 470, width: 260, textAlign: 'center' }}>
-      <div style={{ fontSize: 24, fontWeight: 700, color: amber }}>只上傳訓練結果</div>
-      <div style={{ fontSize: 20, color: muted, marginTop: 4 }}>無影像、無座標</div>
+      <div style={{ fontSize: 28, fontWeight: 700, color: amber }}>只上傳訓練結果</div>
     </div>
     <ArrowH x={880} y={560} w={260} color={amberFill} />
     <ArrowH x={880} y={660} w={260} dir="left" />
     <div style={{ position: 'absolute', left: 880, top: 684, width: 260, textAlign: 'center' }}>
-      <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--osd-accent)' }}>處方即時同步</div>
+      <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--osd-accent)' }}>處方即時同步</div>
     </div>
 
     <Card style={{ position: 'absolute', left: 1160, top: 250, width: 640, height: 330, padding: '30px 36px' }}>
@@ -844,11 +1015,11 @@ const Architecture: Page = () => (
         padding: '26px 34px',
         color: codeText,
         fontFamily: mono,
-        fontSize: 23,
+        fontSize: 27,
         lineHeight: 1.45,
       }}
     >
-      <div style={{ fontFamily: 'var(--osd-font-body)', fontSize: 22, color: tealMid, marginBottom: 10 }}>
+      <div style={{ fontFamily: 'var(--osd-font-body)', fontSize: 24, color: tealMid, marginBottom: 10 }}>
         一次訓練上傳的內容（範例）
       </div>
       <div style={{ whiteSpace: 'pre' }}>{'{'}</div>
@@ -891,7 +1062,6 @@ const ModelCard = ({
       {role}
     </Pill>
     <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 50, fontWeight: 700, marginTop: 18 }}>{name}</div>
-    <div style={{ fontSize: 26, color: muted, marginTop: 4, marginBottom: 14 }}>{sub}</div>
     {children}
   </Card>
 );
@@ -903,19 +1073,16 @@ const Models: Page = () => (
       <KV k="關鍵點" v="33 點＋3D 世界座標（公尺）" />
       <KV k="執行環境" v="MediaPipe runtime（WebAssembly）" />
       <KV k="模型來源" v="pose_landmark_full.tflite（隨 App 打包）" />
-      <KV k="平滑" v={<code style={{ fontFamily: mono, fontSize: 26 }}>enableSmoothing: true</code>} />
+      <KV k="平滑" v={<code style={{ fontFamily: mono, fontSize: 30 }}>enableSmoothing: true</code>} />
       <KV k="使用時機" v="預設使用" />
     </ModelCard>
     <ModelCard x={980} role="備援" roleColor={amber} roleBg={amberSoft} name="MoveNet Lightning" sub="點少但輕，啟動快">
       <KV k="關鍵點" v="17 點，只有 2D 影像座標" />
       <KV k="執行環境" v="TensorFlow.js WebGL，不支援時退 CPU" />
       <KV k="模型來源" v="SinglePose Lightning，預設自 TF Hub 載入" />
-      <KV k="平滑" v={<code style={{ fontFamily: mono, fontSize: 26 }}>enableSmoothing: true</code>} />
+      <KV k="平滑" v={<code style={{ fontFamily: mono, fontSize: 30 }}>enableSmoothing: true</code>} />
       <KV k="使用時機" v="BlazePose 健康檢查沒通過時接手" />
     </ModelCard>
-    <p style={{ position: 'absolute', left: PAD, right: PAD, top: 900, margin: 0, fontFamily: mono, fontSize: 22, color: muted }}>
-      @tensorflow/tfjs 4.22 · @tensorflow-models/pose-detection 2.1 · facingMode: user · 理想 1280×720
-    </p>
   </Frame>
 );
 
@@ -924,7 +1091,6 @@ const Group = ({ color, range, name, desc }: { color: string; range: string; nam
     <span style={{ width: 26, height: 26, borderRadius: '50%', background: color, flexShrink: 0 }} />
     <span style={{ width: 150, fontFamily: mono, fontSize: 30, fontWeight: 700 }}>{range}</span>
     <span style={{ width: 240, fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700 }}>{name}</span>
-    <span style={{ fontSize: 26, color: muted }}>{desc}</span>
   </div>
 );
 
@@ -957,7 +1123,7 @@ const Keypoints: Page = () => (
       <Group color={tealMid} range="0–10" name="臉部" desc="鼻、眼、耳、嘴角" />
       <Group color="#0F766E" range="11–22" name="上肢與手" desc="肩、肘、腕、小指、食指、拇指" />
       <Group color={amberFill} range="23–32" name="下肢與足" desc="髖、膝、踝、腳跟、腳尖" />
-      <div style={{ fontSize: 26, color: amber, fontWeight: 700, marginTop: 48, marginBottom: 8 }}>
+      <div style={{ fontSize: 30, color: amber, fontWeight: 700, marginTop: 48, marginBottom: 8 }}>
         復健計算用到的三點組（A–B–C，B 是角度頂點）
       </div>
       <TripletRow head joint="關節" left="左側" right="右側" meaning="三點" />
@@ -1035,25 +1201,18 @@ const JointAngle: Page = () => (
       </text>
     </svg>
     <div style={{ position: 'absolute', left: 780, right: PAD, top: 262 }}>
-      <div style={{ fontSize: 26, color: muted }}>
-        <Vec>u</Vec> = A − B，<Vec>v</Vec> = C − B（BlazePose 世界座標，單位公尺）
-      </div>
       <Card style={{ marginTop: 22, padding: '24px 36px', background: tealSoft, border: `2px solid ${tealMid}` }}>
-        <div style={{ fontSize: 22, color: 'var(--osd-accent)', fontWeight: 700, marginBottom: 8 }}>程式實作：2D、3D 同一條公式</div>
+        <div style={{ fontSize: 24, color: 'var(--osd-accent)', fontWeight: 700, marginBottom: 8 }}>程式實作：2D、3D 同一條公式</div>
         <div style={{ fontFamily: mathFont, fontSize: 48, fontWeight: 700 }}>
           θ = atan2( |<Vec>u</Vec> × <Vec>v</Vec>| , <Vec>u</Vec> · <Vec>v</Vec> )
         </div>
-        <div style={{ fontSize: 24, color: muted, marginTop: 10 }}>不用 arccos：角度接近 0° 或 180° 時，它對座標雜訊非常敏感</div>
       </Card>
-      <div style={{ fontSize: 26, fontWeight: 700, color: amber, marginTop: 36, marginBottom: 6 }}>
+      <div style={{ fontSize: 30, fontWeight: 700, color: amber, marginTop: 36, marginBottom: 6 }}>
         為什麼改 3D：坐姿膝伸直的角度誤差（RMSE，度）
       </div>
       <ViewRow head label="鏡頭視角" a="正面 0°" b="斜 30°" c="側面 90°" />
       <ViewRow label="2D 影像座標" a="43.5" b="11.0" c="1.2" />
       <ViewRow hi label="3D 世界座標" a="1.6" b="1.4" c="1.4" />
-      <p style={{ margin: '16px 0 0', fontSize: 22, color: muted, lineHeight: 1.5 }}>
-        合成資料；影像雜訊 2 px、深度雜訊 ±1 cm 都是假設值。真機的深度誤差還沒量過，App 保留切回 2D 的開關。
-      </p>
     </div>
   </Frame>
 );
@@ -1075,12 +1234,12 @@ const Layer = ({ y, n, title, body, code }: { y: number; n: string; title: strin
     <span style={{ width: 90, fontFamily: 'var(--osd-font-display)', fontSize: 72, fontWeight: 700, color: tealMid }}>{n}</span>
     <div style={{ flex: 1 }}>
       <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 38, fontWeight: 700 }}>{title}</div>
-      <div style={{ fontSize: 28, color: muted, marginTop: 8 }}>{body}</div>
+      <div style={{ fontSize: 32, color: muted, marginTop: 8 }}>{body}</div>
     </div>
     <code
       style={{
         fontFamily: mono,
-        fontSize: 24,
+        fontSize: 28,
         padding: '10px 20px',
         borderRadius: 10,
         background: amberSoft,
@@ -1149,14 +1308,14 @@ const HandRaise: Page = () => (
     <div style={{ position: 'absolute', left: 860, right: PAD, top: 262 }}>
       <ul style={{ listStyleType: 'disc', margin: 0, paddingLeft: 34, fontSize: 30, lineHeight: 1.5 }}>
         <Rule>
-          手腕比肩膀高 30 px 以上（<code style={{ fontFamily: mono, fontSize: 26 }}>wrist.y &lt; shoulder.y − 30</code>）
+          手腕比肩膀高 30 px 以上（<code style={{ fontFamily: mono, fontSize: 30 }}>wrist.y &lt; shoulder.y − 30</code>）
         </Rule>
         <Rule>手腕比手肘低不超過 20 px，代表手臂是舉起來的</Rule>
         <Rule>同一隻手持續累計，到 1500 ms 自動開始</Rule>
         <Rule>中途放下或換手，計時歸零</Rule>
       </ul>
       <div style={{ marginTop: 26 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 24, color: muted }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 28, color: muted }}>
           <span>確認進度</span>
           <span style={{ color: amber, fontWeight: 700 }}>0.9 / 1.5 秒</span>
         </div>
@@ -1166,7 +1325,7 @@ const HandRaise: Page = () => (
       </div>
       <Card style={{ marginTop: 40, padding: '26px 34px', background: tealSoft, border: `2px solid ${tealMid}` }}>
         <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 32, fontWeight: 700 }}>為什麼用舉手？</div>
-        <p style={{ margin: '10px 0 0', fontSize: 27, lineHeight: 1.55 }}>
+        <p style={{ margin: '10px 0 0', fontSize: 31, lineHeight: 1.55 }}>
           長輩站好位置後不用再走回來按螢幕；架鏡頭、走位的過程也不會被誤算成動作。
         </p>
       </Card>
@@ -1179,16 +1338,16 @@ const Tick = ({ deg, label }: { deg: number; label?: string }) => {
   const align = deg === 60 ? 'left' : deg === 180 ? 'right' : 'center';
   const left = align === 'left' ? x : align === 'right' ? x - 120 : x - 60;
   return (
-    <div style={{ position: 'absolute', left, top: 404, width: 120, textAlign: align, fontFamily: mono, fontSize: 22, color: muted }}>
+    <div style={{ position: 'absolute', left, top: 404, width: 120, textAlign: align, fontFamily: mono, fontSize: 24, color: muted }}>
       {label ?? `${deg}°`}
     </div>
   );
 };
 
 const Node = ({ x, w, title, sub }: { x: number; w: number; title: string; sub: string }) => (
-  <Card style={{ position: 'absolute', left: x, top: 480, width: w, height: 170, padding: '28px 34px' }}>
+  <Card style={{ position: 'absolute', left: x, top: 480, width: w, height: 170, padding: '28px 30px' }}>
     <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 40, fontWeight: 700 }}>{title}</div>
-    <div style={{ fontSize: 24, color: muted, marginTop: 8, fontFamily: sub.includes('=') ? mono : undefined }}>{sub}</div>
+    <div style={{ fontSize: 27, color: muted, marginTop: 8, fontFamily: sub.includes('=') ? mono : undefined }}>{sub}</div>
   </Card>
 );
 
@@ -1208,7 +1367,7 @@ const Outcome = ({ x, good, title, body }: { x: number; good: boolean; title: st
     }}
   >
     <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 40, fontWeight: 700, color: good ? tealDeep : amber }}>{title}</div>
-    <p style={{ margin: '14px 0 0', fontSize: 28, lineHeight: 1.55 }}>{body}</p>
+    <p style={{ margin: '14px 0 0', fontSize: 32, lineHeight: 1.55 }}>{body}</p>
   </div>
 );
 
@@ -1223,7 +1382,7 @@ const ZTick = ({ deg, align }: { deg: number; align: 'left' | 'right' }) => {
         width: 120,
         textAlign: align,
         fontFamily: mono,
-        fontSize: 22,
+        fontSize: 24,
         color: muted,
       }}
     >
@@ -1245,7 +1404,7 @@ const Zone = ({ from, to, bg, color, hatch = false, round, children }: { from: n
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      fontSize: 28,
+      fontSize: 32,
       fontWeight: 700,
       color,
     }}
@@ -1257,15 +1416,12 @@ const Zone = ({ from, to, bg, color, hatch = false, round, children }: { from: n
 const RepSegment: Page = () => (
   <Frame>
     <Head eyebrow="03 從角度到計次" title="計次：分區、遲滯、確認" />
-    <div style={{ position: 'absolute', left: PAD, top: 252, fontSize: 24, color: muted }}>
-      以半蹲起為例：flexed 110°、extended 165°、tol 16° → 彎曲區 ≤ 126°、伸直區 ≥ 149°；斜線是 4° 的遲滯帶
-    </div>
     <Zone from={60} to={126} bg={tealSoft} color={tealDeep} round="14px 0 0 14px">
       彎曲區
     </Zone>
     <Zone from={126} to={130} bg={tealMid} color={tealDeep} hatch />
     <Zone from={130} to={145} bg={line} color={muted}>
-      <span style={{ fontSize: 24, fontWeight: 400 }}>中間地帶</span>
+      <span style={{ fontSize: 28, fontWeight: 400 }}>中間地帶</span>
     </Zone>
     <Zone from={145} to={149} bg={amberFill} color={amber} hatch />
     <Zone from={149} to={180} bg={amberSoft} color={amber} round="0 14px 14px 0">
@@ -1298,9 +1454,9 @@ const ProofCaption = ({ x, w, state, line1, line2 }: { x: number; w: number; sta
   <div style={{ position: 'absolute', left: x, top: 830, width: w }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
       <Pill>{state}</Pill>
-      <span style={{ fontFamily: mono, fontSize: 26, fontWeight: 700 }}>{line1}</span>
+      <span style={{ fontFamily: mono, fontSize: 30, fontWeight: 700 }}>{line1}</span>
     </div>
-    <div style={{ fontSize: 26, color: muted, marginTop: 14 }}>{line2}</div>
+    <div style={{ fontSize: 30, color: muted, marginTop: 14 }}>{line2}</div>
   </div>
 );
 
@@ -1353,32 +1509,33 @@ const Prescription: Page = () => (
     </div>
     <div style={{ position: 'absolute', left: 1160, top: 262 }}>
       <Shot src={doctorParams} w={640} h={422} alt="醫師端個人化訓練參數：膝關節屈伸 95 到 160 度，容許 18 度" />
-      <p style={{ margin: '18px 0 0', fontSize: 24, color: muted, lineHeight: 1.5 }}>
-        醫師端「個人化訓練參數」：膝關節屈伸 3 組 × 12 次 · 95°–160° · ±18°
-      </p>
     </div>
-    <p
+    <div
       style={{
         position: 'absolute',
         left: PAD,
         right: PAD,
-        top: 860,
-        margin: 0,
+        top: 842,
+        padding: '26px 40px',
+        borderRadius: 'var(--osd-radius)',
+        background: tealSoft,
+        borderLeft: '10px solid var(--osd-accent)',
         fontFamily: 'var(--osd-font-display)',
         fontSize: 34,
         fontWeight: 700,
+        color: tealDeep,
       }}
     >
       存檔 → Firestore → 病患端即時同步，下一次訓練就用新的門檻。
-    </p>
+    </div>
   </Frame>
 );
 
 const PartRow = ({ name, w, desc }: { name: string; w: string; desc: string }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 18, height: 74, borderBottom: `1px solid ${line}` }}>
+  <div style={{ display: 'flex', alignItems: 'center', gap: 18, height: 92, borderBottom: `1px solid ${line}` }}>
     <span style={{ width: 130, fontSize: 30, fontWeight: 700 }}>{name}</span>
-    <span style={{ width: 76, fontFamily: mono, fontSize: 24, fontWeight: 700, color: 'var(--osd-accent)' }}>{w}</span>
-    <span style={{ fontSize: 24, color: muted }}>{desc}</span>
+    <span style={{ width: 76, fontFamily: mono, fontSize: 28, fontWeight: 700, color: 'var(--osd-accent)' }}>{w}</span>
+    <span style={{ fontSize: 28, color: muted }}>{desc}</span>
   </div>
 );
 
@@ -1387,14 +1544,14 @@ const QRow = ({ name, score, stars, hi = false }: { name: string; score: string;
     style={{
       display: 'flex',
       alignItems: 'center',
-      height: 66,
+      height: 78,
       borderBottom: `1px solid ${line}`,
       background: hi ? amberSoft : 'transparent',
       padding: '0 12px',
     }}
   >
-    <span style={{ flex: 1, fontSize: 26, color: hi ? amber : 'var(--osd-text)', fontWeight: hi ? 700 : 400 }}>{name}</span>
-    <span style={{ width: 90, textAlign: 'right', fontFamily: mono, fontSize: 28, fontWeight: 700 }}>{score}</span>
+    <span style={{ flex: 1, fontSize: 30, color: hi ? amber : 'var(--osd-text)', fontWeight: hi ? 700 : 400 }}>{name}</span>
+    <span style={{ width: 90, textAlign: 'right', fontFamily: mono, fontSize: 32, fontWeight: 700 }}>{score}</span>
     <span style={{ width: 150, textAlign: 'right', fontSize: 30, color: amberFill, letterSpacing: '0.08em' }}>{stars}</span>
   </div>
 );
@@ -1402,32 +1559,34 @@ const QRow = ({ name, score, stars, hi = false }: { name: string; score: string;
 const Quality: Page = () => (
   <Frame>
     <Head eyebrow="03 從角度到計次" title="品質分數：拆成四個看得懂的分項" />
-    <Card style={{ position: 'absolute', left: PAD, top: 255, width: 820, height: 700, padding: '34px 44px' }}>
-      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 40, fontWeight: 700, marginBottom: 6 }}>每一下的四個分項</div>
+    <Card style={{ position: 'absolute', left: PAD, top: 262, width: 820, height: 660, padding: '38px 44px' }}>
+      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 40, fontWeight: 700, marginBottom: 10 }}>每一下的四個分項</div>
       <PartRow name="活動度" w="40%" desc="處方角度範圍涵蓋了多少（留 5° 誤差）" />
       <PartRow name="節奏" w="20%" desc="單程 ≥ 1 秒滿分，≤ 0.3 秒 0 分" />
       <PartRow name="平順度" w="20%" desc="速度曲線的 SPARC，≥ −1.5 滿分" />
       <PartRow name="軀幹穩定" w="20%" desc="傾斜變化 ≤ 5° 滿分，≥ 20° 0 分 *" />
-      <div style={{ fontSize: 30, fontWeight: 700, marginTop: 26 }}>總分 ＝ 活動度比例 × 四項加權平均</div>
-      <p style={{ margin: '12px 0 0', fontSize: 24, lineHeight: 1.55, color: muted }}>
-        整場取量得清楚、做完的每一下平均，沒有保底分；★★★ ≥ 90、★★ ≥ 75。
-      </p>
-      <p style={{ margin: '10px 0 0', fontSize: 21, lineHeight: 1.5, color: muted }}>
-        * 只評膝屈伸、坐姿膝伸直、肩外展。各項門檻是工程預設值，還沒有臨床校正。
-      </p>
+      <div
+        style={{
+          marginTop: 34,
+          padding: '18px 24px',
+          borderRadius: 12,
+          background: tealSoft,
+          color: tealDeep,
+          fontSize: 30,
+          fontWeight: 700,
+        }}
+      >
+        總分 ＝ 活動度比例 × 四項加權平均
+      </div>
     </Card>
-    <Card style={{ position: 'absolute', left: 980, top: 255, width: 820, height: 700, padding: '34px 44px' }}>
-      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 40, fontWeight: 700 }}>分數會反映動作做得好不好</div>
-      <div style={{ fontSize: 22, color: muted, marginTop: 6, marginBottom: 8 }}>合成資料，膝關節每種做 6 下</div>
+    <Card style={{ position: 'absolute', left: 980, top: 262, width: 820, height: 660, padding: '38px 44px' }}>
+      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 40, fontWeight: 700, marginBottom: 10 }}>分數會反映動作做得好不好</div>
       <QRow name="標準：單程 1.5 秒、做滿" score="100" stars="★★★" />
       <QRow name="單程 0.4 秒，用甩的" score="76" stars="★★☆" />
       <QRow name="只彎到 112°，剛好算一下" score="78" stars="★★☆" />
       <QRow name="中途停一次" score="85" stars="★★☆" />
       <QRow name="又快又淺" score="61" stars="★☆☆" />
       <QRow hi name="改版前：以上一律" score="100" stars="★★★" />
-      <p style={{ margin: '18px 0 0', fontSize: 23, lineHeight: 1.55, color: muted }}>
-        疲勞偵測照舊：後 3 下的間隔超過前 3 下的 1.7 倍，就用語音問要不要休息。
-      </p>
     </Card>
   </Frame>
 );
@@ -1462,12 +1621,6 @@ const MotionEval: Page = () => (
       <VsRow label="未達幅度的嘗試（實際 586 次）" old="沒有紀錄" now="記到 587 次" />
       <VsRow label="甩的、淺的、中途停頓的動作" old="一律 100 分" now="61–91 分" />
     </div>
-    <p style={{ position: 'absolute', left: PAD, right: PAD, top: 860, margin: 0, fontSize: 24, lineHeight: 1.55, color: muted }}>
-      合成資料，雜訊大小是假設的：驗證的是演算法的行為，不是真人身上的準確度。最彎角度誤差平均 1.2°（95% ≤ 2.2°）；30 fps 下計次延遲平均 102 ms。
-    </p>
-    <p style={{ position: 'absolute', left: PAD, top: 944, margin: 0, fontFamily: mono, fontSize: 20, color: muted }}>
-      npm run eval:motion · npm run test:motion（12 項全數通過）
-    </p>
   </Frame>
 );
 
@@ -1477,8 +1630,8 @@ const Sec04: Page = () => <SectionPage n="04" title="三端照護與資料設計
 
 const Feature = ({ x, title, body }: { x: number; title: string; body: string }) => (
   <Card style={{ position: 'absolute', left: x, top: 818, width: 820, height: 152, padding: '22px 34px' }}>
-    <div style={{ fontSize: 28, fontWeight: 700 }}>{title}</div>
-    <div style={{ fontSize: 24, color: muted, marginTop: 8, lineHeight: 1.5 }}>{body}</div>
+    <div style={{ fontSize: 32, fontWeight: 700 }}>{title}</div>
+    <div style={{ fontSize: 28, color: muted, marginTop: 8, lineHeight: 1.5 }}>{body}</div>
   </Card>
 );
 
@@ -1487,11 +1640,11 @@ const PatientSide: Page = () => (
     <Head eyebrow="04 三端照護與資料設計" title="病患端：把復健變成每天想打開的事" />
     <div style={{ position: 'absolute', left: PAD, top: 250 }}>
       <Shot src={islandMap} w={860} h={500} alt="病患端 3D 島嶼關卡首頁" />
-      <p style={{ margin: '14px 0 0', fontSize: 24, color: muted }}>島嶼關卡：每天的復健動作就是關卡，做完解鎖下一關</p>
+      <p style={{ margin: '14px 0 0', fontSize: 28, color: muted }}>島嶼關卡：每天的復健動作就是關卡，做完解鎖下一關</p>
     </div>
     <div style={{ position: 'absolute', left: 1020, top: 250 }}>
       <Shot src={resultShot} w={780} h={500} alt="橋式運動完成結算畫面，100 分 20 次" position="center" />
-      <p style={{ margin: '14px 0 0', fontSize: 24, color: muted }}>結算：分數、星等、次數、時間，接著回報疼痛 0–10</p>
+      <p style={{ margin: '14px 0 0', fontSize: 28, color: muted }}>結算：分數、星等、次數、時間，接著回報疼痛 0–10</p>
     </div>
     <Feature x={PAD} title="語音教練（國語／台語）" body="雅婷 TTS：報數、組間休息、疲勞提醒；同一句合成後快取在裝置上。" />
     <Feature x={980} title="小伴：第二個邊緣端 AI" body="先檢索衛教與自己的處方再回答並附出處；聊天用 WebGPU 跑 Qwen2.5（第 05 段）。" />
@@ -1502,7 +1655,7 @@ const SideBlock = ({ x, w, src, alt, title, l1, l2 }: { x: number; w: number; sr
   <div style={{ position: 'absolute', left: x, top: 250, width: w }}>
     <Shot src={src} w={w} h={440} alt={alt} />
     <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700, marginTop: 28 }}>{title}</div>
-    <ul style={{ listStyleType: 'disc', margin: '10px 0 0', paddingLeft: 30, fontSize: 26, lineHeight: 1.6 }}>
+    <ul style={{ listStyleType: 'disc', margin: '10px 0 0', paddingLeft: 30, fontSize: 30, lineHeight: 1.6 }}>
       <li>{l1}</li>
       <li>{l2}</li>
     </ul>
@@ -1554,7 +1707,7 @@ const PermRow = ({ item, doc, pat, fam, head = false }: { item: string; doc: str
 const InfoCard = ({ y, title, body }: { y: number; title: string; body: string }) => (
   <Card style={{ position: 'absolute', left: 1220, top: y, width: 580, height: 214, padding: '26px 34px' }}>
     <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 32, fontWeight: 700 }}>{title}</div>
-    <p style={{ margin: '12px 0 0', fontSize: 26, lineHeight: 1.55 }}>{body}</p>
+    <p style={{ margin: '12px 0 0', fontSize: 30, lineHeight: 1.55 }}>{body}</p>
   </Card>
 );
 
@@ -1567,7 +1720,7 @@ const SyncAuth: Page = () => (
       <PermRow item="處方、用藥、回診" doc="可修改" pat="不可（僅語音偏好）" fam="不可" />
       <PermRow item="訓練紀錄、服藥勾選" doc="可新增" pat="可新增" fam="不可" />
       <PermRow item="產生邀請碼" doc="病患碼、家屬碼" pat="自己的家屬碼" fam="不可" />
-      <p style={{ margin: '28px 0 0', fontSize: 26, color: muted, lineHeight: 1.5 }}>
+      <p style={{ margin: '28px 0 0', fontSize: 30, color: muted, lineHeight: 1.5 }}>
         限制寫在 Firestore Security Rules 裡，不是只靠前端把按鈕藏起來。
       </p>
     </div>
@@ -1614,12 +1767,12 @@ const Tag = ({ x, y, color, children }: { x: number; y: number; color: string; c
       left: x,
       top: y,
       transform: 'translate(-50%, -50%)',
-      background: '#fff',
+      background: card,
       border: `2px solid ${color}`,
       color,
       borderRadius: 999,
       padding: '2px 14px',
-      fontSize: 20,
+      fontSize: 22,
       fontWeight: 700,
       lineHeight: 1.5,
       whiteSpace: 'nowrap',
@@ -1717,20 +1870,23 @@ const LaneBox = ({ lane, col, n, title, sub }: { lane: number; col: number; n: s
       background: card,
       border: `3px solid ${LANES[lane].color}`,
       borderRadius: 14,
-      padding: '16px 15px 0',
-      boxShadow: '0 4px 12px rgba(60, 48, 30, 0.08)',
+      padding: '0 12px',
+      boxShadow: `0 4px 12px ${shadow}`,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      textAlign: 'center',
     }}
   >
     <span style={{ position: 'absolute', left: -18, top: -18 }}>
       <NumDot n={n} size={36} bg={LANES[lane].color} />
     </span>
-    <div style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.3 }}>{title}</div>
-    <div style={{ fontSize: 21, color: muted, marginTop: 6, lineHeight: 1.4, whiteSpace: 'pre-line' }}>{sub}</div>
+    <div style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.35, whiteSpace: 'pre-line' }}>{title}</div>
   </div>
 );
 
 const FlowNote = ({ children }: { children: ReactNode }) => (
-  <p style={{ position: 'absolute', left: PAD, right: PAD, top: 902, margin: 0, fontSize: 26, color: muted, lineHeight: 1.5 }}>
+  <p style={{ position: 'absolute', left: PAD, right: PAD, top: 902, margin: 0, fontSize: 30, fontWeight: 700, lineHeight: 1.5 }}>
     {children}
   </p>
 );
@@ -1740,9 +1896,9 @@ const FlowBind: Page = () => (
     <Head eyebrow="04 三端照護與資料設計" title="使用者流程②：從邀請碼到綁定" />
     <Lanes />
     <LaneBox lane={0} col={0} n="1" title="註冊醫師帳號" sub={"自動建立診所\n與 5 位示範病患"} />
-    <LaneBox lane={0} col={1} n="2" title="選病患、開處方" sub={"動作、組數\n與角度門檻"} />
-    <LaneBox lane={0} col={2} n="3" title="產生病患邀請碼" sub={"6 碼・7 天有效\n限用一次"} />
-    <LaneBox lane={1} col={3} n="4" title="用邀請碼註冊" sub={"規則驗證通過\n才寫入綁定"} />
+    <LaneBox lane={0} col={1} n="2" title={"選病患、\n開處方"} sub={"動作、組數\n與角度門檻"} />
+    <LaneBox lane={0} col={2} n="3" title={"產生病患\n邀請碼"} sub={"6 碼・7 天有效\n限用一次"} />
+    <LaneBox lane={1} col={3} n="4" title={"用邀請碼\n註冊"} sub={"規則驗證通過\n才寫入綁定"} />
     <LaneBox lane={1} col={4} n="5" title="邀請家人" sub={"產生家屬碼\n與 QR Code"} />
     <LaneBox lane={2} col={5} n="6" title="掃 QR 註冊" sub={"綁定這位病患\n之後可再綁其他人"} />
     <Canvas>
@@ -1758,7 +1914,6 @@ const FlowBind: Page = () => (
     <Tag x={outX(4) + 13} y={seam(1)} color={teal}>
       家屬碼／QR
     </Tag>
-    <FlowNote>每一步都有 Firestore 規則把關：同一間診所、同一位病患、角色相符、沒用過也沒過期，才寫得進綁定資料。</FlowNote>
   </Frame>
 );
 
@@ -1769,12 +1924,12 @@ const FlowDaily: Page = () => (
     <LaneBox lane={0} col={0} n="1" title="開立處方" sub={"動作、組數\n與角度門檻"} />
     <LaneBox lane={1} col={1} n="2" title="選今天的關卡" sub={"看示範\n舉手 1.5 秒開始"} />
     <LaneBox lane={1} col={2} n="3" title="鏡頭計次" sub={"判定到位／幅度不足\n國台語報數"} />
-    <LaneBox lane={1} col={3} n="4" title="結算、回報疼痛" sub={"分數、星等\n疼痛 0–10"} />
+    <LaneBox lane={1} col={3} n="4" title={"結算、\n回報疼痛"} sub={"分數、星等\n疼痛 0–10"} />
     <LaneBox lane={0} col={4} n="5" title="收到自動通知" sub={"疼痛 ≥7、多日未練\n服藥 <70%"} />
     <LaneBox lane={2} col={4} n="5" title="看進度與趨勢" sub={"完成率、疼痛\n部位雷達圖"} />
     <LaneBox lane={0} col={5} n="6" title="調整處方" sub={"放寬或收緊\n角度門檻"} />
-    <LaneBox lane={2} col={5} n="6" title="傳打氣、傳照片" sub={"出現在病患首頁\n與時光迴廊"} />
-    <LaneBox lane={1} col={5} n="7" title="隔天打開 App" sub={"新處方、打氣\n解鎖回憶照片"} />
+    <LaneBox lane={2} col={5} n="6" title={"傳打氣、\n傳照片"} sub={"出現在病患首頁\n與時光迴廊"} />
+    <LaneBox lane={1} col={5} n="7" title={"隔天\n打開 App"} sub={"新處方、打氣\n解鎖回憶照片"} />
     <Canvas>
       <Wire pts={hop(0, 0, 1, 1)} />
       <Wire pts={next(1, 1)} />
@@ -1847,7 +2002,7 @@ const Entity = ({ x, y, w, path, color, fields }: { x: number; y: number; w: num
         background: color,
         color: '#fff',
         fontFamily: mono,
-        fontSize: 21,
+        fontSize: 23,
         fontWeight: 700,
         whiteSpace: 'nowrap',
       }}
@@ -1857,7 +2012,7 @@ const Entity = ({ x, y, w, path, color, fields }: { x: number; y: number; w: num
     {fields.map((f) => (
       <div
         key={f.k}
-        style={{ height: ENT_ROW, display: 'flex', alignItems: 'center', gap: 10, padding: '0 16px', borderTop: `1px solid ${line}`, fontSize: 20 }}
+        style={{ height: ENT_ROW, display: 'flex', alignItems: 'center', gap: 10, padding: '0 16px', borderTop: `1px solid ${line}`, fontSize: 22 }}
       >
         <span style={{ width: 62, flexShrink: 0 }}>{f.key && <KeyBadge kind={f.key} />}</span>
         <span style={{ fontFamily: mono, fontWeight: 600, whiteSpace: 'nowrap' }}>{f.k}</span>
@@ -1953,9 +2108,9 @@ const ErAccount: Page = () => (
         { k: '子集合', v: 'patients、members…' },
       ]}
     />
-    <Card style={{ position: 'absolute', left: 120, top: 640, width: 460, height: 252, padding: '22px 28px', background: codeBg, border: 'none' }}>
-      <div style={{ fontSize: 22, fontWeight: 700, color: tealMid }}>安全規則怎麼用這張表</div>
-      <pre style={{ margin: '12px 0 0', fontFamily: mono, fontSize: 20, lineHeight: 1.5, color: codeText }}>
+    <Card style={{ position: 'absolute', left: 120, top: 620, width: 460, height: 340, padding: '24px 28px', background: codeBg, border: 'none' }}>
+      <div style={{ fontSize: 24, fontWeight: 700, color: tealMid }}>安全規則怎麼用這張表</div>
+      <pre style={{ margin: '12px 0 0', fontFamily: mono, fontSize: 22, lineHeight: 1.5, color: codeText }}>
         {`// 讀病患資料前先問：
 function linkedTo(c, p) {
   return isMember(c) &&
@@ -2069,10 +2224,10 @@ const ErCare: Page = () => (
       ]}
     />
     <Card style={{ position: 'absolute', left: 1320, top: 760, width: 480, height: 100, padding: '16px 24px', borderLeft: `8px solid ${amberFill}` }}>
-      <div style={{ fontSize: 22, lineHeight: 1.5 }}>文件 ID 由內容組成：同一格重送只會覆寫，不會多出一筆。</div>
+      <div style={{ fontSize: 24, lineHeight: 1.5 }}>文件 ID 由內容組成：同一格重送只會覆寫，不會多出一筆。</div>
     </Card>
     <Card style={{ position: 'absolute', left: 700, top: 560, width: 520, height: 300, padding: '16px 24px' }}>
-      <div style={{ fontSize: 24, fontWeight: 700 }}>其他 9 種，同樣帶 patientId</div>
+      <div style={{ fontSize: 28, fontWeight: 700 }}>其他 9 種，同樣帶 patientId</div>
       <div style={{ marginTop: 6 }}>
         {OTHER_KINDS.map(([k, v]) => (
           <div key={k} style={{ display: 'flex', height: 26, alignItems: 'center', fontSize: 19 }}>
@@ -2089,9 +2244,6 @@ const ErCare: Page = () => (
       <Rel pts={[[1560, 474], [1560, 560]]} a={[1576, 498, '1']} b={[1576, 552, 'N']} />
       <Rel pts={[[960, 474], [960, 560]]} a={[976, 498, '1']} b={[976, 552, 'N']} />
     </Canvas>
-    <FlowNote>
-      以上都在 <span style={{ fontFamily: mono }}>clinics/{'{'}醫師 uid{'}'}/</span> 底下；每筆都帶 patientId，規則靠它判斷讀寫，查詢也一律加這個條件。
-    </FlowNote>
   </Frame>
 );
 
@@ -2101,8 +2253,7 @@ const Sec05: Page = () => <SectionPage n="05" title="小伴：有邊界的 AI" q
 
 const RouteNode = ({ x, y, w, h, title, sub }: { x: number; y: number; w: number; h: number; title: string; sub?: string }) => (
   <Card style={{ position: 'absolute', left: x, top: y, width: w, height: h, padding: '16px 22px' }}>
-    <div style={{ fontSize: 27, fontWeight: 700, lineHeight: 1.3 }}>{title}</div>
-    {sub && <div style={{ fontSize: 22, color: muted, marginTop: 6, lineHeight: 1.4 }}>{sub}</div>}
+    <div style={{ fontSize: 31, fontWeight: 700, lineHeight: 1.3 }}>{title}</div>
   </Card>
 );
 
@@ -2144,8 +2295,7 @@ const RouteRow = ({ y, color, badge, title, sub, tag }: { y: number; color: stri
       {badge}
     </div>
     <div style={{ flex: 1, padding: '0 24px', minWidth: 0 }}>
-      <div style={{ fontSize: 28, fontWeight: 700 }}>{title}</div>
-      <div style={{ fontSize: 22, color: muted, marginTop: 6 }}>{sub}</div>
+      <div style={{ fontSize: 32, fontWeight: 700 }}>{title}</div>
     </div>
     <div style={{ paddingRight: 24 }}>
       <Pill color={color} bg="#fff">
@@ -2211,11 +2361,10 @@ const CompanionRoute: Page = () => (
 );
 
 const RagStep = ({ y, n, title, body }: { y: number; n: string; title: string; body: ReactNode }) => (
-  <Card style={{ position: 'absolute', left: 120, top: y, width: 860, height: 156, padding: '20px 30px', display: 'flex', gap: 24 }}>
+  <Card style={{ position: 'absolute', left: 120, top: y, width: 860, height: 156, padding: '20px 30px', display: 'flex', gap: 24, alignItems: 'center' }}>
     <NumDot n={n} size={48} />
     <div>
-      <div style={{ fontSize: 30, fontWeight: 700 }}>{title}</div>
-      <div style={{ fontSize: 23, color: muted, marginTop: 6, lineHeight: 1.5 }}>{body}</div>
+      <div style={{ fontSize: 36, fontWeight: 700 }}>{title}</div>
     </div>
   </Card>
 );
@@ -2254,7 +2403,7 @@ const CompanionRag: Page = () => (
         <>
           BM25F（標題 ×3、關鍵詞 ×2）＋ e5-small 向量（384 維）
           <br />
-          <span style={{ fontFamily: mathFont, fontSize: 24, color: 'var(--osd-text)' }}>
+          <span style={{ fontFamily: mathFont, fontSize: 28, color: 'var(--osd-text)' }}>
             score(d) = Σ 1 ⁄ (60 + rank<sub>r</sub>(d))
           </span>
         </>
@@ -2269,11 +2418,6 @@ const CompanionRag: Page = () => (
       <EvalRow label="直接回答" dev="43 題全對" held="11 題全對" />
       <EvalRow label="答錯" dev="0" held="0" strong />
       <EvalRow label="反例被搶答" dev="0 ／ 39" held="0 ／ 28" strong />
-      <p style={{ margin: '22px 0 0', fontSize: 23, color: muted, lineHeight: 1.55 }}>
-        沒把握的題目（開發集 26 題）不硬答，交給規則引擎或語言模型。
-        <br />
-        數字來自 <span style={{ fontFamily: mono }}>npm run eval:rag</span>（BM25）；評測集為自編，題數不多。
-      </p>
     </div>
   </Frame>
 );
@@ -2289,13 +2433,13 @@ const BoundItem = ({ chip, color, children }: { chip: string; color: string; chi
         borderRadius: 999,
         background: color,
         color: '#fff',
-        fontSize: 22,
+        fontSize: 24,
         fontWeight: 700,
       }}
     >
       {chip}
     </span>
-    <span style={{ fontSize: 25, lineHeight: 1.5 }}>{children}</span>
+    <span style={{ fontSize: 29, lineHeight: 1.5 }}>{children}</span>
   </div>
 );
 
@@ -2303,7 +2447,7 @@ const BoundColumn = ({ x, color, title, q, children }: { x: number; color: strin
   <Card style={{ position: 'absolute', left: x, top: 262, width: 820, height: 620, padding: '28px 34px 0', borderTop: `10px solid ${color}` }}>
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 18, marginBottom: 10 }}>
       <span style={{ fontFamily: 'var(--osd-font-display)', fontSize: 40, fontWeight: 700, color }}>{title}</span>
-      <span style={{ fontSize: 24, color: muted }}>{q}</span>
+      <span style={{ fontSize: 28, color: muted }}>{q}</span>
     </div>
     {children}
   </Card>
@@ -2340,7 +2484,6 @@ const CompanionBounds: Page = () => (
         回覆若出現其他病患的姓名或病歷號，整段換成拒絕，也不寫進記憶
       </BoundItem>
     </BoundColumn>
-    <FlowNote>小伴檢索與路由的單元測試 10 項（含隱私防護、安全回覆不受檢索影響）全部通過。</FlowNote>
   </Frame>
 );
 
@@ -2360,7 +2503,7 @@ const ThetaHat = () => (
 const SetupItem = ({ n, k, v }: { n: string; k: string; v: string }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 24, height: 84, borderBottom: `1px solid ${line}` }}>
     <NumDot n={n} size={44} />
-    <span style={{ width: 150, fontSize: 26, color: muted }}>{k}</span>
+    <span style={{ width: 150, fontSize: 30, color: muted }}>{k}</span>
     <span style={{ fontSize: 30 }}>{v}</span>
   </div>
 );
@@ -2374,7 +2517,6 @@ const Accuracy: Page = () => (
       <SetupItem n="3" k="真值" v="醫療級量角器量測的靜止關節角度" />
       <SetupItem n="4" k="環境" v="室內、光源充足" />
       <Card style={{ marginTop: 40, padding: '28px 40px' }}>
-        <div style={{ fontSize: 24, color: muted }}>指標：平均絕對誤差</div>
         <div style={{ fontFamily: mathFont, fontSize: 54, marginTop: 10 }}>
           MAE = <sup style={{ fontSize: 30 }}>1</sup>⁄<sub style={{ fontSize: 30 }}>n</sub> Σ | <ThetaHat />
           <sub>
@@ -2386,7 +2528,7 @@ const Accuracy: Page = () => (
           </sub>{' '}
           |
         </div>
-        <div style={{ fontSize: 24, color: muted, marginTop: 8 }}>
+        <div style={{ fontSize: 28, color: muted, marginTop: 8 }}>
           <ThetaHat />
           <sub>i</sub> 系統計算角度 · θ<sub>i</sub> 量角器角度 · n 樣本數
         </div>
@@ -2397,30 +2539,27 @@ const Accuracy: Page = () => (
         &lt; 3%
       </div>
       <div style={{ fontSize: 34, fontWeight: 700, marginTop: 24 }}>三個動作的 MAE 都在 3% 以內</div>
-      <p style={{ margin: '16px 0 0', fontSize: 26, color: muted, lineHeight: 1.6 }}>
-        落在臨床關節活動度的判讀範圍內，與 Stenum et al.（2021）以 2D 影像做步態分析的結論一致。
-      </p>
-      <p style={{ margin: '24px 0 0', fontSize: 24, color: amber, lineHeight: 1.6 }}>改用 3D 之前的 2D 實測；<br />樣本 5 人 × 3 動作，尚未做臨床驗證。</p>
+      <p style={{ margin: '24px 0 0', fontSize: 28, color: amber, lineHeight: 1.6 }}>改用 3D 之前的 2D 實測；<br />樣本 5 人 × 3 動作，尚未做臨床驗證。</p>
     </div>
   </Frame>
 );
 
 const Metric = ({ value, unit, label, note, warm = false }: { value: string; unit?: string; label: string; note: string; warm?: boolean }) => (
-  <Card style={{ width: 540, height: 290, padding: '34px 40px' }}>
+  <Card style={{ width: 540, height: 290, padding: '0 44px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
     <div style={{ fontFamily: 'var(--osd-font-display)', fontWeight: 700, color: warm ? amber : 'var(--osd-accent)', lineHeight: 1.1 }}>
       <span style={{ fontSize: 84 }}>{value}</span>
       {unit && <span style={{ fontSize: 40, marginLeft: 10 }}>{unit}</span>}
     </div>
-    <div style={{ fontSize: 30, fontWeight: 700, marginTop: 18 }}>{label}</div>
-    <div style={{ fontSize: 24, color: muted, marginTop: 8 }}>{note}</div>
+    <div style={{ fontSize: 36, fontWeight: 700, marginTop: 18 }}>{label}</div>
   </Card>
 );
 
 const Latency: Page = () => (
   <Frame>
     <Head eyebrow="02 邊緣端骨架感知" title="即時性：中階手機也跑得動" />
-    <div style={{ position: 'absolute', left: PAD, top: 252, fontSize: 26, color: muted }}>
-      測試裝置：Snapdragon 695 中階手機、4GB RAM（書面報告表 4.1）
+    <div style={{ position: 'absolute', left: PAD, top: 250, display: 'flex', alignItems: 'center', gap: 16, fontSize: 28, color: muted }}>
+      <Pill>測試裝置</Pill>
+      Snapdragon 695 中階手機、4GB RAM（書面報告表 4.1）
     </div>
     <div
       style={{
@@ -2443,15 +2582,14 @@ const Latency: Page = () => (
 );
 
 const BigFact = ({ y, x, value, label, note, color = 'var(--osd-accent)' }: { x: number; y: number; value: string; label: string; note: string; color?: string }) => (
-  <Card style={{ position: 'absolute', left: x, top: y, width: 820, height: 262, padding: '30px 40px' }}>
+  <Card style={{ position: 'absolute', left: x, top: y, width: 820, height: 262, padding: '0 44px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
     <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 76, fontWeight: 700, color, lineHeight: 1.1 }}>{value}</div>
-    <div style={{ fontSize: 30, fontWeight: 700, marginTop: 14 }}>{label}</div>
-    <div style={{ fontSize: 23, color: muted, marginTop: 8, lineHeight: 1.5 }}>{note}</div>
+    <div style={{ fontSize: 36, fontWeight: 700, marginTop: 14 }}>{label}</div>
   </Card>
 );
 
 const ColTitle = ({ x, children }: { x: number; children: ReactNode }) => (
-  <div style={{ position: 'absolute', left: x, top: 262, fontSize: 28, fontWeight: 700, color: amber, letterSpacing: '0.06em' }}>{children}</div>
+  <div style={{ position: 'absolute', left: x, top: 262, fontSize: 32, fontWeight: 700, color: amber, letterSpacing: '0.06em' }}>{children}</div>
 );
 
 const MarketDemand: Page = () => (
@@ -2497,9 +2635,6 @@ const MarketDemand: Page = () => (
     >
       國外證明了「鏡頭＋治療師遠端追蹤」走得通；台灣缺的是聽得懂台語、接得上院所的居家版本。
     </p>
-    <p style={{ position: 'absolute', left: PAD, top: 948, margin: 0, fontSize: 18, color: muted }}>
-      資料：Hinge Health 2025 年第四季財報；Sword Health 新聞稿（2026/1/28）；衛福部統計（遠見雜誌引述）
-    </p>
   </Frame>
 );
 
@@ -2519,7 +2654,7 @@ const P_COL = 230;
 
 const MatrixRow = ({ label, cells, h = 92 }: { label: string; cells: (Mark | string)[]; h?: number }) => (
   <div style={{ display: 'flex', alignItems: 'center', height: h, borderBottom: `1px solid ${line}` }}>
-    <span style={{ width: P_LABEL, fontSize: 27, fontWeight: 700, lineHeight: 1.35, paddingRight: 16, boxSizing: 'border-box' }}>{label}</span>
+    <span style={{ width: P_LABEL, fontSize: 31, fontWeight: 700, lineHeight: 1.35, paddingRight: 16, boxSizing: 'border-box' }}>{label}</span>
     {cells.map((c, i) => {
       const mark = MARK[c as Mark];
       return (
@@ -2543,56 +2678,212 @@ const MatrixRow = ({ label, cells, h = 92 }: { label: string; cells: (Mark | str
   </div>
 );
 
+const Figure = ({ src, alt, w, h }: { src: string; alt: string; w: number; h: number }) => (
+  <div
+    style={{
+      position: 'absolute',
+      left: PAD,
+      top: 252,
+      width: w,
+      height: h,
+      background: '#FAFAF6',
+      border: `1px solid ${line}`,
+      borderRadius: 'var(--osd-radius)',
+      boxShadow: '0 6px 18px rgba(60, 48, 30, 0.06)',
+      overflow: 'hidden',
+    }}
+  >
+    <img src={src} alt={alt} style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+  </div>
+);
+
+const SidePoint = ({ k, text }: { k: string; text: string }) => (
+  <div style={{ marginBottom: 34 }}>
+    <div style={{ fontSize: 30, fontWeight: 700, color: 'var(--osd-accent)' }}>{k}</div>
+    <div style={{ fontSize: 28, lineHeight: 1.55, marginTop: 6 }}>{text}</div>
+  </div>
+);
+
+const SystemArch: Page = () => (
+  <Frame>
+    <Head eyebrow="02 邊緣端骨架感知" title="系統架構：三端照護 × 裝置端推論" />
+    <Figure src={systemArch} alt="系統架構圖：身分驗證、三端、病患裝置端推論、Cloud Firestore、小伴 AI" w={1280} h={721} />
+    <div style={{ position: 'absolute', left: 1450, top: 262, width: 350 }}>
+      <SidePoint k="一個入口" text="Firebase 驗證身分，依角色分流到病患、家屬、醫師三端。" />
+      <SidePoint k="推論在裝置" text="BlazePose 為主、MoveNet 備援，角度與計次都在病患裝置上算。" />
+      <SidePoint k="只同步結果" text="Firestore 只存處方與訓練結果，原始影像不離開裝置。" />
+    </div>
+  </Frame>
+);
+
+const TrainingFlow: Page = () => (
+  <Frame>
+    <Head eyebrow="04 三端照護與資料設計" title="訓練流程：從醫師處方到結果同步" />
+    <Figure src={trainingFlow} alt="訓練流程圖：設定處方、查看示範、舉手啟動、逐幀偵測、判定動作、結算與同步" w={1160} h={719} />
+    <div style={{ position: 'absolute', left: 1330, top: 262, width: 470 }}>
+      <SidePoint k="啟動" text="站好後舉手約 1.5 秒自動開始，不必走回去按螢幕。" />
+      <SidePoint k="逐幀迴圈" text="看不到關節就提示調整站位、維持計次狀態，不拿錯的角度計次。" />
+      <SidePoint k="判定" text="先達彎曲門檻、再達伸直門檻才算有效 +1；門檻依醫師處方而異。" />
+      <SidePoint k="結算與同步" text="記錄有效／無效次數、品質與疼痛，同步給家屬與醫師。" />
+    </div>
+  </Frame>
+);
+
+const UC = ({ cx, cy, text, rx = 140, dashed = false }: { cx: number; cy: number; text: string; rx?: number; dashed?: boolean }) => (
+  <g>
+    <ellipse cx={cx} cy={cy} rx={rx} ry={36} fill={card} stroke={dashed ? amberFill : tealDeep} strokeWidth={2.5} strokeDasharray={dashed ? '8 6' : undefined} />
+    <text x={cx} y={cy + 8} textAnchor="middle" fontSize={23} fill="#22302F">
+      {text}
+    </text>
+  </g>
+);
+
+const Actor = ({ x, y, name, color }: { x: number; y: number; name: string; color: string }) => (
+  <g stroke={color} strokeWidth={4} fill="none" strokeLinecap="round">
+    <circle cx={x} cy={y - 62} r={20} />
+    <line x1={x} y1={y - 42} x2={x} y2={y + 14} />
+    <line x1={x - 32} y1={y - 22} x2={x + 32} y2={y - 22} />
+    <line x1={x} y1={y + 14} x2={x - 26} y2={y + 56} />
+    <line x1={x} y1={y + 14} x2={x + 26} y2={y + 56} />
+    <text x={x} y={y + 96} textAnchor="middle" fontSize={28} fontWeight={700} fill={color} stroke="none">
+      {name}
+    </text>
+  </g>
+);
+
+const Assoc = ({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: number }) => (
+  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={muted} strokeWidth={2} />
+);
+
+const Inc = ({ x1, y1, x2, y2, lx, ly }: { x1: number; y1: number; x2: number; y2: number; lx: number; ly: number }) => (
+  <g>
+    <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={amberFill} strokeWidth={2} strokeDasharray="8 6" markerEnd="url(#uc-arrow)" />
+    <text x={lx} y={ly} textAnchor="middle" fontSize={18} fill={amber} fontFamily={mono}>
+      «include»
+    </text>
+  </g>
+);
+
+const UseCase: Page = () => (
+  <Frame>
+    <Head eyebrow="04 三端照護與資料設計" title="Use Case" />
+    <svg style={{ position: 'absolute', left: 0, top: 240 }} width={1920} height={740} viewBox="0 240 1920 740">
+      <defs>
+        <marker id="uc-arrow" viewBox="0 0 10 10" refX={9} refY={5} markerWidth={9} markerHeight={9} orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill={amberFill} />
+        </marker>
+      </defs>
+      <rect x={410} y={258} width={1130} height={710} rx={18} fill="#FFFDF8" fillOpacity={0.55} stroke={tealMid} strokeWidth={3} />
+      <text x={438} y={296} fontSize={24} fontWeight={700} fill={tealDeep}>
+        倍伴練系統
+      </text>
+      <Actor x={230} y={540} name="病患" color="#0F766E" />
+      <Actor x={230} y={835} name="家屬" color={rose} />
+      <Actor x={1730} y={550} name="醫師／治療師" color={sky} />
+      <Assoc x1={272} y1={460} x2={460} y2={350} />
+      <Assoc x1={272} y1={470} x2={460} y2={430} />
+      <Assoc x1={272} y1={480} x2={460} y2={510} />
+      <Assoc x1={272} y1={490} x2={460} y2={590} />
+      <Assoc x1={272} y1={600} x2={850} y2={685} />
+      <Assoc x1={272} y1={606} x2={850} y2={780} />
+      <Assoc x1={272} y1={840} x2={460} y2={850} />
+      <Assoc x1={272} y1={850} x2={460} y2={928} />
+      <Assoc x1={272} y1={820} x2={850} y2={695} />
+      <Assoc x1={272} y1={830} x2={850} y2={790} />
+      <Assoc x1={1688} y1={500} x2={1500} y2={350} />
+      <Assoc x1={1688} y1={510} x2={1500} y2={430} />
+      <Assoc x1={1688} y1={520} x2={1500} y2={510} />
+      <Assoc x1={1688} y1={530} x2={1500} y2={590} />
+      <Assoc x1={1688} y1={606} x2={1150} y2={685} />
+      <Assoc x1={1688} y1={612} x2={1150} y2={780} />
+      <Inc x1={740} y1={350} x2={850} y2={350} lx={795} ly={336} />
+      <Inc x1={733} y1={366} x2={856} y2={422} lx={830} ly={382} />
+      <Inc x1={720} y1={374} x2={870} y2={488} lx={775} ly={480} />
+      <UC cx={600} cy={350} text="群島冒險闖關" />
+      <UC cx={600} cy={430} text="小伴助手" />
+      <UC cx={600} cy={510} text="用藥提醒與打卡" />
+      <UC cx={600} cy={590} text="復健成果與里程碑" />
+      <UC cx={600} cy={850} text="監看復健動態" />
+      <UC cx={600} cy={928} text="發送鼓勵與時光迴廊" />
+      <UC cx={1000} cy={350} text="骨架偵測與計次" rx={150} dashed />
+      <UC cx={1000} cy={430} text="語音報數與提醒" rx={150} dashed />
+      <UC cx={1000} cy={510} text="結算與疼痛回報" rx={150} dashed />
+      <UC cx={1000} cy={685} text="帳號登入與綁定" rx={150} />
+      <UC cx={1000} cy={780} text="即時通訊與通知" rx={150} />
+      <UC cx={1360} cy={350} text="人體模型與復健處方" />
+      <UC cx={1360} cy={430} text="設定角度門檻" />
+      <UC cx={1360} cy={510} text="復健數據分析" />
+      <UC cx={1360} cy={590} text="排程回診預約" />
+    </svg>
+  </Frame>
+);
+
+const DemoStep = ({ n, title, body }: { n: string; title: string; body: string }) => (
+  <div style={{ display: 'flex', gap: 28, alignItems: 'flex-start', marginBottom: 30 }}>
+    <NumDot n={n} size={56} />
+    <div>
+      <div style={{ fontSize: 42, fontWeight: 700 }}>{title}</div>
+    </div>
+  </div>
+);
+
+const Demo: Page = () => (
+  <Frame>
+    <Head eyebrow="04 三端照護與資料設計" title="現場示範：iPad 實機 Demo" />
+    <div style={{ position: 'absolute', left: PAD, top: 270, width: 1100 }}>
+      <DemoStep n="1" title="病患端選關" body="打開島嶼地圖，選今天的復健動作，看示範說明" />
+      <DemoStep n="2" title="舉手開始" body="站到鏡頭前，舉手約 1.5 秒自動開始，不用走回去按螢幕" />
+      <DemoStep n="3" title="一次標準、一次半套" body="標準動作語音報數 +1；只彎一半就站起來，提醒「幅度不足」" />
+      <DemoStep n="4" title="結算與回饋" body="看分數與星等、回報疼痛，再到家屬端與醫師端看同步的結果" />
+    </div>
+    <div style={{ position: 'absolute', right: PAD, top: 290, width: 420, height: 560, borderRadius: 'var(--osd-radius)', background: tealSoft, border: `2px solid ${tealMid}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 20 }}>
+      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 96, fontWeight: 700, color: 'var(--osd-accent)', letterSpacing: '0.08em' }}>DEMO</div>
+      <div style={{ fontSize: 32, color: tealDeep }}>切換到 iPad 畫面</div>
+    </div>
+  </Frame>
+);
+
+
+const CMP_PRODUCTS = ['CareYou', 'Kemtai', 'Kaia Health', 'Hinge Health', 'Physitrack', 'Motuslink', '工研院上肢復健', 'MotionArc'];
+const CMP_FEATURES: [string, string][] = [
+  ['攝影機即時骨架辨識', '11110101'],
+  ['不需穿戴裝置', '11111101'],
+  ['即時語音回饋', '10100110'],
+  ['本土語音引導', '10000000'],
+  ['AI 對話陪伴', '10010000'],
+  ['醫療人員管理', '11001110'],
+];
+const PL = 300;
+const PW = 172;
+const PRH = 84;
+
 const Competitors: Page = () => (
   <Frame>
-    <Head eyebrow="06 市場與結論" title="競品比較：各家做到哪幾格" />
-    <div
-      style={{
-        position: 'absolute',
-        left: PAD + P_LABEL + P_COL * 5,
-        top: 262,
-        width: P_COL,
-        height: 574,
-        background: tealSoft,
-        borderRadius: 16,
-      }}
-    />
-    <div style={{ position: 'absolute', left: PAD, right: PAD, top: 262 }}>
-      <div style={{ display: 'flex', alignItems: 'center', height: 96, borderBottom: '2px solid var(--osd-text)' }}>
-        <span style={{ width: P_LABEL, fontSize: 24, fontWeight: 700, color: muted }}>比較項目</span>
-        {PRODUCTS.map((p) => (
-          <span key={p} style={{ width: P_COL, textAlign: 'center', fontSize: 26, fontWeight: 700, color: p === '本系統' ? teal : 'var(--osd-text)' }}>
-            {p}
+    <Head eyebrow="06 市場與結論" title="競品比較" />
+    <div style={{ position: 'absolute', left: PAD + PL, top: 244, width: PW, height: 60 + PRH * CMP_FEATURES.length + 8, background: tealSoft, borderRadius: 12 }} />
+    <div style={{ position: 'absolute', left: PAD, top: 250, width: PL + PW * CMP_PRODUCTS.length }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', height: 54, borderBottom: '2px solid var(--osd-text)' }}>
+        <span style={{ width: PL, fontSize: 24, fontWeight: 600, color: muted, paddingBottom: 8 }}>功能</span>
+        {CMP_PRODUCTS.map((name, i) => (
+          <span key={name} style={{ width: PW, textAlign: 'center', fontSize: 22, fontWeight: 700, color: i === 0 ? 'var(--osd-accent)' : muted, paddingBottom: 8, lineHeight: 1.2 }}>
+            {name}
           </span>
         ))}
       </div>
-      <MatrixRow
-        label="類型"
-        h={110}
-        cells={['美國數位物理治療', '美歐數位物理治療', '治療師處方 App', '物理治療所＋App', '居家健身', '居家復健＋三端']}
-      />
-      <MatrixRow label="只用鏡頭、不必穿戴" cells={['yes', 'part', 'yes', 'yes', 'yes', 'yes']} />
-      <MatrixRow label="影像只在裝置上處理" cells={['na', 'na', 'yes', 'na', 'yes', 'yes']} />
-      <MatrixRow label="醫療人員開處方" cells={['yes', 'yes', 'yes', 'yes', 'no', 'yes']} />
-      <MatrixRow label="台語語音引導" cells={['no', 'no', 'no', 'no', 'no', 'yes']} />
+      {CMP_FEATURES.map(([label, marks]) => (
+        <div key={label} style={{ display: 'flex', alignItems: 'center', height: PRH, borderBottom: `1px solid ${line}` }}>
+          <span style={{ width: PL, fontSize: 32, fontWeight: 600 }}>{label}</span>
+          {marks.split('').map((m, i) => (
+            <span key={i} style={{ width: PW, textAlign: 'center', fontSize: 36, fontWeight: 700, color: m === '1' ? 'var(--osd-accent)' : amber }}>
+              {m === '1' ? '✔' : '✘'}
+            </span>
+          ))}
+        </div>
+      ))}
     </div>
-    <p style={{ position: 'absolute', left: PAD, right: PAD, top: 858, margin: 0, fontSize: 20, color: muted }}>
-      ● 有　◐ 部分（以穿戴感測器為主）　○ 沒有　未公開＝查不到公開說明｜依各家官網、App Store 說明與新聞整理，2026 年 12 月查詢
-    </p>
-    <p
-      style={{
-        position: 'absolute',
-        left: PAD,
-        right: PAD,
-        top: 908,
-        margin: 0,
-        fontFamily: 'var(--osd-font-display)',
-        fontSize: 32,
-        fontWeight: 700,
-      }}
-    >
-      在我們比較的產品裡，四格同時做到的只有本系統；台語這一格，其他五家都沒有。
-    </p>
+    <div style={{ position: 'absolute', left: PAD, right: PAD, top: 836, padding: '18px 28px', background: tealSoft, borderLeft: '8px solid var(--osd-accent)', borderRadius: 8, fontSize: 32, fontWeight: 700 }}>
+      一台 iPad、不用穿戴裝置，用台語語音陪長輩在家復健，醫師同步掌握進度。
+    </div>
   </Frame>
 );
 
@@ -2602,7 +2893,7 @@ const EdgeCard = ({ x, y, n, title, body }: { x: number; y: number; n: string; t
       <NumDot n={n} size={52} />
       <span style={{ fontFamily: 'var(--osd-font-display)', fontSize: 38, fontWeight: 700 }}>{title}</span>
     </div>
-    <p style={{ margin: '20px 0 0', fontSize: 27, lineHeight: 1.6, whiteSpace: 'pre-line' }}>{body}</p>
+    <p style={{ margin: '20px 0 0', fontSize: 31, lineHeight: 1.6, whiteSpace: 'pre-line' }}>{body}</p>
   </Card>
 );
 
@@ -2655,26 +2946,79 @@ const Advantages: Page = () => (
   </Frame>
 );
 
-const Thanks: Page = () => (
-  <div style={{ ...fill, position: 'relative', background: 'var(--osd-bg)', color: 'var(--osd-text)' }}>
-    <div style={{ position: 'absolute', right: -140, top: -60, width: 920, height: 920, borderRadius: '50%', background: tealSoft }} />
-    <div style={{ position: 'absolute', right: 200, top: 140 }}>
-      <SkeletonFigure width={390} height={798} highlight={[23, 25, 27]} />
+const RefGroup = ({ x, y, w, title, items }: { x: number; y: number; w: number; title: string; items: string[] }) => (
+  <div style={{ position: 'absolute', left: x, top: y, width: w }}>
+    <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--osd-accent)', marginBottom: 12 }}>{title}</div>
+    {items.map((t) => (
+      <div key={t} style={{ fontSize: 23, lineHeight: 1.45, padding: '7px 0', borderBottom: `1px solid ${line}` }}>{t}</div>
+    ))}
+  </div>
+);
+
+const CMP_LINKS: [string, string, string][] = [
+  ['Kemtai', 'kemtai.com/product', 'https://kemtai.com/product/'],
+  ['Kaia Health', 'kaiahealth.com/motion-coach', 'https://kaiahealth.com/motion-coach/'],
+  ['Hinge Health', 'hingehealth.com', 'https://www.hingehealth.com/'],
+  ['Physitrack', 'physitrack.com', 'https://www.physitrack.com/'],
+  ['Motuslink', 'motuslink.com', 'https://motuslink.com/'],
+  ['工研院上肢復健', 'itri.org.tw（數位上肢復健系統）', 'https://www.itri.org.tw/English/ListStyle.aspx?DisplayStyle=01_content&MGID=1345640076155323206&MmmID=1345425663404437446&SiteID=1'],
+  ['MotionArc', 'motionarc.ai/product', 'https://motionarc.ai/product/'],
+];
+
+const References: Page = () => (
+  <Frame>
+    <Head eyebrow="參考資料" title="參考資料來源" />
+    <RefGroup
+      x={PAD}
+      y={240}
+      w={800}
+      title="背景與市場"
+      items={[
+        '國家發展委員會（2024）。中華民國人口推估',
+        'Levin et al. (2015)：代償動作與復健成效',
+        '衛生福利部統計：長照需求人數、執業物理治療師人數（遠見雜誌引述）',
+        'Hinge Health 2025 年第四季財報',
+        'Sword Health 新聞稿（2026/1/28）：併購 Kaia Health',
+      ]}
+    />
+    <div style={{ position: 'absolute', left: PAD, top: 580, width: 800 }}>
+      <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--osd-accent)', marginBottom: 8 }}>競品比較（各家官網）</div>
+      {CMP_LINKS.map(([name, label, href]) => (
+        <div key={name} style={{ display: 'flex', fontSize: 23, lineHeight: 1.45, padding: '5px 0', borderBottom: `1px solid ${line}` }}>
+          <span style={{ width: 250, flexShrink: 0 }}>{name}</span>
+          <a href={href} target="_blank" rel="noreferrer" style={{ color: 'var(--osd-text)', textDecoration: 'none' }}>{label}</a>
+        </div>
+      ))}
     </div>
+    <RefGroup
+      x={1000}
+      y={240}
+      w={800}
+      title="技術與方法"
+      items={[
+        'Bazarevsky et al. (2020). BlazePose: On-device Real-time Body Pose Tracking. arXiv:2006.10204',
+        'Google (2021). MoveNet. TensorFlow Hub',
+        'Casiez, Roussel & Vogel (2012). 1€ Filter. CHI 2012',
+        'Balasubramanian et al. (2015). On the analysis of movement smoothness. J NeuroEng Rehabil',
+        'Stenum, Rossi & Roemmich (2021). Two-dimensional video-based analysis of human gait using pose estimation. PLOS Comput Biol',
+        'Robertson & Zaragoza (2009). The Probabilistic Relevance Framework: BM25 and Beyond',
+        'Cormack, Clarke & Büttcher (2009). Reciprocal Rank Fusion. SIGIR 2009',
+        'Wang et al. (2022). Text Embeddings by Weakly-Supervised Contrastive Pre-training (E5). arXiv:2212.03533',
+      ]}
+    />
+  </Frame>
+);
+
+const Thanks: Page = () => (
+  <HeroShell>
     <div style={{ position: 'absolute', left: 140, top: 260 }}>
       <h1 style={{ margin: 0, fontFamily: 'var(--osd-font-display)', fontSize: 150, fontWeight: 700, letterSpacing: '0.06em' }}>謝謝聆聽</h1>
       <div style={{ fontSize: 56, color: amber, fontWeight: 700, letterSpacing: '0.2em', marginTop: 24 }}>Q &amp; A</div>
-      <div style={{ marginTop: 90, fontSize: 28, lineHeight: 1.8 }}>
-        <div>
-          <span style={{ color: muted, marginRight: 28 }}>指導教授</span>林峰正 老師
-        </div>
-        <div>
-          <span style={{ color: muted, marginRight: 28, letterSpacing: '0.5em' }}>組員</span>
-          張溱銍　郭秉庸　魏彣峰　李鈞盛
-        </div>
+      <div style={{ marginTop: 90 }}>
+        <TeamBlock />
       </div>
     </div>
-  </div>
+  </HeroShell>
 );
 
 /* ================= 附錄：備用頁（放在謝謝聆聽之後，被問到細節時再翻） ================= */
@@ -2939,18 +3283,20 @@ const Coordinates: Page = () => (
 );
 
 export const meta: SlideMeta = {
-  title: '基於 TensorFlow 邊緣端點之即時骨架動態感知系統',
+  title: '基於 TensorFlow 邊緣端點之即時骨架動態感知系統（精簡大字版）',
   createdAt: '2026-12-05T03:33:34Z',
 };
 
 export default [
   Cover,
   Agenda,
+  Sec01,
   Background,
   Barriers,
   Compare,
   Approach,
   Sec02,
+  SystemArch,
   Architecture,
   Models,
   Keypoints,
@@ -2960,16 +3306,16 @@ export default [
   AngleSignal,
   HandRaise,
   RepSegment,
-  LiveProof,
   Prescription,
   Quality,
   MotionEval,
   Accuracy,
   Sec04,
   FlowDaily,
-  PatientSide,
-  FamilyDoctor,
+  TrainingFlow,
+  UseCase,
   FlowBind,
+  Demo,
   ErAccount,
   ErCare,
   SyncAuth,
@@ -2981,6 +3327,7 @@ export default [
   MarketDemand,
   Competitors,
   Advantages,
+  References,
   Thanks,
   InferenceLoop,
   HealthCheck,
@@ -2993,9 +3340,11 @@ export const notes: (string | undefined)[] = [
 一句話講完：讓病患在家用一台 iPad 做復健，鏡頭看得懂動作有沒有做到位，而且影像完全不離開這台 iPad。（約 25 秒）`,
   `今天分六段。先講我們想解決什麼問題。第二、三段是技術核心：模型怎麼在裝置上跑、跑得夠不夠快；骨架怎麼變成乾淨的角度訊號，再變成計次和品質分數，又怎麼驗證。
 第四段看醫師、病患、家屬三端實際怎麼用，還有資料庫怎麼設計；第五段講 AI 助手「小伴」怎麼回答，又怎麼守住知識和權限的邊界；最後放到市場上比一比，收在我們的優勢。（約 30 秒）`,
+  `第一段，先講問題：居家復健到底缺什麼、現有方案卡在哪裡，最後是我們的做法。`,
   `台灣 2025 年已經進入超高齡社會，國發會推估到 2070 年，高齡人口會占 46.5%；65 歲以上的肌少症盛行率也有 6.7% 到 10%。
 這些人很多需要長期復健，但物理治療師不可能每天到家裡看。病患一個人在家做，最常見的問題是代償：膝蓋彎不下去，就用腰去湊，看起來有做，其實練錯地方。文獻指出代償會讓有效作功下降三到四成。
-所以居家復健真正缺的，是一個在旁邊看、即時告訴你做對沒有的人。（約 45 秒）`,
+所以居家復健真正缺的，是一個在旁邊看、即時告訴你做對沒有的人。（約 45 秒）
+補充（投影片上已拿掉，用說的）：資料來源是國發會人口推估（2024）、Levin et al. (2015)、專題書面報告第一、三章。`,
   `那為什麼不用現成的方案？我們整理出三個門檻。
 第一是硬體。Kinect、VIVE Tracker 或穿戴式感測器都很準，但要買設備、要空間、要配戴校正，對一般家庭太重。
 第二是隱私。很多復健 App 把影像丟到雲端分析，除了網路延遲，在自己家裡被拍、影像還要上傳，很多長輩直接就不想用了。
@@ -3004,8 +3353,13 @@ export const notes: (string | undefined)[] = [
 我們要的是右邊這一欄：不用額外硬體、影像不出裝置、回饋延遲低、建置成本低。能同時滿足的做法，就是在使用者自己的裝置上做推論，也就是邊緣運算。（約 35 秒）`,
   `所以我們的設計原則就是把三個門檻反過來。
 一，只用一台 iPad，靠前鏡頭，不接任何感測器。二，影像不出裝置，骨架偵測、角度、計次都在 iPad 上做，雲端只收結果。三，長輩看得懂、聽得懂：大字、大按鈕、國台語語音。
-範圍上，我們挑了膝屈伸、坐到站、半蹲、橋式、肩外展這類大關節動作，單一鏡頭在平面上就判斷得出來；系統定位是居家輔助和遠端追蹤，不取代醫師診斷。（約 45 秒）`,
+範圍上，我們挑了膝屈伸、坐到站、半蹲、橋式、肩外展這類大關節動作，單一鏡頭在平面上就判斷得出來；系統定位是居家輔助和遠端追蹤，不取代醫師診斷。（約 45 秒）
+補充（投影片上已拿掉，用說的）：這些都是單一鏡頭就判斷得出來的大關節動作；系統定位是居家復健輔助與遠端追蹤，不取代醫師診斷與物理治療師評估。`,
   `接下來進入技術核心。這一段要回答的問題是：影像不出裝置，要怎麼做到即時，而且穩？（約 10 秒）`,
+  `先看整體架構。最上面是登入，Firebase 驗證帳號之後，依角色分到病患、家屬、醫師三端。
+病患端的裝置負責所有運算：鏡頭影像進 BlazePose 取 33 個點，辨識異常時切換 MoveNet，再算關節角度、判定動作、計次和語音回饋。
+右邊的 Cloud Firestore 只存處方、有效次數、動作品質和疼痛分數，依診所和病患範圍限制讀寫。原始鏡頭影像全程留在裝置上。
+最下面是小伴 AI：已知的問題直接讀資料回覆，其他聊天才交給裝置端的語言模型。下一頁把病患裝置這一段拆開來看。（約 45 秒）`,
   `這是整個系統的資料架構。左邊是 iPad，右邊是 Firebase。
 鏡頭影像進來之後，TensorFlow.js 在本機跑 BlazePose，每一幀輸出 33 個關鍵點，還有一組以髖部為原點、單位是公尺的 3D 座標。接著算出關節角度、把雜訊濾乾淨，再交給計次和品質評分，結果先放進本機佇列。
 中間這條線是唯一往外走的資料，就是右邊這段 JSON：動作、星等、品質分數、有效次數和幅度不足的次數，還有各分項分數、時間、疼痛分數。沒有影像，也沒有關鍵點座標。
@@ -3013,7 +3367,8 @@ export const notes: (string | undefined)[] = [
   `模型的部分，我們用 TensorFlow.js 的 pose-detection 套件，裡面包了兩個模型。
 主模型是 BlazePose Full，33 個點，連手指、腳跟、腳尖都有，跑在 MediaPipe 的 WebAssembly runtime 上。除了畫面上的座標，它還輸出一組 3D 世界座標，以髖部中心為原點、單位是公尺，後面算角度就靠它。模型檔打包在 App 裡從本機載入，而且進到訓練畫面才載入，不拖慢其他頁面。
 備援是 MoveNet SinglePose Lightning，只有 17 點、也沒有 3D 座標，但很輕，跑在 WebGL 上，不能用時再退到 CPU。
-為什麼要兩個？我們在 iPad 實機上遇過 BlazePose 初始化成功、卻一直回傳空結果。所以連續 90 幀幾乎沒有點時，系統先請 MoveNet 看同一幀，它看得到人才切過去；切到 MoveNet 之後，角度自動改用 2D 算。（約 60 秒）`,
+為什麼要兩個？我們在 iPad 實機上遇過 BlazePose 初始化成功、卻一直回傳空結果。所以連續 90 幀幾乎沒有點時，系統先請 MoveNet 看同一幀，它看得到人才切過去；切到 MoveNet 之後，角度自動改用 2D 算。（約 60 秒）
+補充（投影片上已拿掉，用說的）：套件版本 @tensorflow/tfjs 4.22、pose-detection 2.1，前鏡頭、理想解析度 1280×720。`,
   `這是 BlazePose 的 33 個點。0 到 10 是臉，11 到 22 是肩膀、手肘、手腕和手指，23 到 32 是骨盆、膝蓋、腳踝和腳掌。
 復健計算其實只用到其中幾組。像膝蓋角度，就是左邊 23、25、27，也就是髖、膝、踝三個點；髖關節用肩、髖、膝；肩關節用髖、肩、肘。
 畫面上那 33 個點都會畫出來給使用者看，但判斷動作只看該動作需要的那三個點；評軀幹穩定度時，另外看兩肩中點和兩髖中點連成的軀幹線。（約 40 秒）`,
@@ -3024,7 +3379,10 @@ CPU 平均 15% 到 25%，連續訓練 30 分鐘大約耗電 10%，不會過熱�
   `裝置上跑得夠快了，下一個問題是：33 個點，怎麼變成一次「有效」的動作？（約 10 秒）`,
   `關節角度用三個點算。A 是近端、B 是頂點、C 是遠端，例如膝蓋就是髖、膝、踝。以 B 為頂點取兩個向量 u 和 v，夾角就是關節角度。程式用 atan2，外積長度當 y、內積當 x，角度接近 0 或 180 度時比 arccos 穩。
 這次改版最大的變化，是座標從畫面上的 2D 改成 BlazePose 的 3D 世界座標。看下面這張表：坐姿膝伸直是前後方向的動作，人如果正面對鏡頭，2D 畫面幾乎看不到小腿往前抬，誤差高達 43.5 度，根本數不到；斜 30 度也還有 11 度。換成 3D，三個視角的誤差都在 1.6 度以內。
-要老實說，這張表是合成資料，3D 那一列假設深度誤差只有正負 1 公分；真機的深度到底多準還沒量，所以 App 留了一個開關，可以切回 2D。（約 65 秒）`,
+要老實說，這張表是合成資料，3D 那一列假設深度誤差只有正負 1 公分；真機的深度到底多準還沒量，所以 App 留了一個開關，可以切回 2D。（約 65 秒）
+補充（投影片上已拿掉，用說的）：u = A − B、v = C − B，用的是 BlazePose 世界座標，單位公尺。
+補充（投影片上已拿掉，用說的）：不用 arccos，因為角度接近 0° 或 180° 時它對座標雜訊非常敏感。
+補充（投影片上已拿掉，用說的）：這是合成資料，影像雜訊 2 px、深度雜訊 ±1 cm 都是假設值；真機的深度誤差還沒量過，App 保留切回 2D 的開關。`,
   `算出來的角度還不能直接用，家裡的鏡頭一定有雜訊和遮蔽。我們分四層處理。
 第一，三個點裡只要有一個可見度低於 0.15，這一格就不算；低於 0.5 的標成「量得不可靠」，評分時會參考。
 第二，三點中位數：某一格關鍵點突然飛掉，會直接被前後兩格的值換掉，代價只是延遲一格。
@@ -3035,20 +3393,25 @@ CPU 平均 15% 到 25%，連續訓練 30 分鐘大約耗電 10%，不會過熱�
 畫面上會有一條進度條，讓使用者知道還要撐多久。（約 35 秒）`,
   `接著是計次。角度軸切成三區：彎曲區、中間地帶、伸直區。以半蹲起為例，彎曲 110 度、伸直 165 度、容許 16 度，所以 126 度以內是彎曲區，149 度以上是伸直區。規則很單純：到過彎曲區，再進入伸直區的那一刻，算一下。
 難的是雜訊，所以加了三道防線。第一是遲滯：進彎曲區要到 126 度，離開卻要超過 130 度，角度剛好卡在門檻上抖，不會被當成來回。第二是確認：連續兩格都在新區域才算換區，單一格的突波不算。第三是最短間隔，兩次計次至少隔 600 毫秒。
-還有一種情況：有在做，但沒彎到目標就站回來。只要走過中間地帶四成以上、持續 0.4 秒以上，就記成一次「嘗試」，不計次，但會列入品質評分，並用語音提醒「幅度不足」。（約 65 秒）`,
-  `回到實機畫面對照一下。半蹲起彎到 126 度以內算進入彎曲區，回到 149 度以上算進入伸直區。
-右邊這張，左膝 125 度，剛好進入彎曲區，這時候還不算，要等站回來。左邊這張站直到 180 度，進入伸直區，而且這一下到過彎曲區，所以跳出「標準動作！+1 次」。
-這兩張是改版前拍的，提示文字和現在略有不同，但門檻一樣是 126 和 149 度。左邊上方的橘色提示「動作變慢了，需要休息一下嗎？」是疲勞偵測，等一下會講。（約 50 秒）`,
+還有一種情況：有在做，但沒彎到目標就站回來。只要走過中間地帶四成以上、持續 0.4 秒以上，就記成一次「嘗試」，不計次，但會列入品質評分，並用語音提醒「幅度不足」。（約 65 秒）
+補充（投影片上已拿掉，用說的）：以半蹲起為例：flexed 110°、extended 165°、tol 16°，所以彎曲區 ≤ 126°、伸直區 ≥ 149°，斜線是 4° 的遲滯帶。`,
   `這些門檻不是寫死的。這張表是系統預設的六個動作：膝屈伸、坐姿膝伸直、坐到站、半蹲、橋式、肩外展，各自看哪個關節、門檻多少。
 右邊是醫師端的畫面，醫師可以針對每位病患調組數、次數、彎曲和伸直角度，還有容許誤差。例如剛開完刀的病人彎不到 95 度，醫師就把門檻放寬，等進步了再收緊。
-存檔後病患端即時同步。所以醫師調的不是一段文字說明，而是計次真正在用的參數；程式也會把容許誤差限制在兩個門檻差距的四成以內，兩個區域不會重疊。（約 45 秒）`,
+存檔後病患端即時同步。所以醫師調的不是一段文字說明，而是計次真正在用的參數；程式也會把容許誤差限制在兩個門檻差距的四成以內，兩個區域不會重疊。（約 45 秒）
+補充（投影片上已拿掉，用說的）：右邊截圖是醫師端「個人化訓練參數」：膝關節屈伸 3 組 × 12 次、95°–160°、±18°。`,
   `以前的品質分數只看有效和無效次數的比例，而舊版的無效次數其實一直記不到，結果分數幾乎都是 100。現在每一下拆成四個分項來評。
 活動度占四成，看處方要求的角度範圍，這一下涵蓋了多少，留 5 度誤差，因為姿態估計本身就有幾度誤差。節奏看去程和回程各花多久，單程一秒以上滿分，太快代表在甩。平順度用 SPARC，把速度曲線轉到頻域看有多複雜，一氣呵成大約是負 1.4，中途停頓就會變差。軀幹穩定看身體有沒有跟著歪，只評軀幹應該不動的三個動作。
 總分是活動度比例乘上四項的加權平均，所以只做一半幅度，再平順也只拿一半左右，也沒有保底分。右邊是合成資料的結果：標準動作 100 分，用甩的 76、只彎到 112 度 78、又快又淺 61；改版前，這些全部是 100 分三顆星。
-疲勞偵測照舊：後三下的間隔比前三下慢 1.7 倍以上，就用語音問要不要休息。這些門檻都是工程預設，還需要治療師幫忙校正。（約 80 秒）`,
+疲勞偵測照舊：後三下的間隔比前三下慢 1.7 倍以上，就用語音問要不要休息。這些門檻都是工程預設，還需要治療師幫忙校正。（約 80 秒）
+補充（投影片上已拿掉，用說的）：整場取量得清楚、做完的每一下平均，沒有保底分；★★★ ≥ 90、★★ ≥ 75。
+補充（投影片上已拿掉，用說的）：軀幹穩定只評膝屈伸、坐姿膝伸直、肩外展；各項門檻是工程預設值，還沒有臨床校正。
+補充（投影片上已拿掉，用說的）：右表是合成資料，膝關節每種做 6 下。
+補充（投影片上已拿掉，用說的）：疲勞偵測照舊：後 3 下的間隔超過前 3 下的 1.7 倍，就用語音問要不要休息。`,
   `改了這麼多，要怎麼證明比較好？真人影片沒有標準答案，所以先做合成資料：程式產生角度已知的動作，再加上雜訊、突波和不同的更新率，同一份資料分別丟給舊版和新版。
 300 場隨機訓練裡，舊版完全數對的只有 43 場，其他 257 場都是多算；新版是 297 場，平均每場只差 0.01 下。人站著不動、每秒來一次突波，舊版一分鐘誤算 29 下，新版 0 下。幅度不夠的嘗試，舊版完全沒有紀錄，新版實際 586 次記到 587 次。品質分數也從一律 100 分，變成依動作好壞落在 61 到 91 分。
-這些都是合成資料，雜訊大小是我們假設的，證明的是演算法的行為，不是真人身上的準確度。動作相關的單元測試 12 項全部通過。（約 70 秒）`,
+這些都是合成資料，雜訊大小是我們假設的，證明的是演算法的行為，不是真人身上的準確度。動作相關的單元測試 12 項全部通過。（約 70 秒）
+補充（投影片上已拿掉，用說的）：這是合成資料，驗證的是演算法的行為，不是真人身上的準確度；最彎角度誤差平均 1.2°（95% ≤ 2.2°），30 fps 下計次延遲平均 102 ms。
+補充（投影片上已拿掉，用說的）：可用 npm run eval:motion、npm run test:motion 重跑（12 項全數通過）。`,
   `合成資料之外，我們也在真人身上量過角度準不準。
 我們找了 5 位身高 155 到 180 公分、體型不同的受測者，做深蹲、T 字伸展和擴胸三個動作。
 對照的真值是醫療級量角器量的靜止關節角度，再跟系統算出來的角度比，用平均絕對誤差 MAE 當指標。
@@ -3059,24 +3422,30 @@ CPU 平均 15% 到 25%，連續訓練 30 分鐘大約耗電 10%，不會過熱�
 醫師開的處方，包括角度門檻，會即時同步到病患的 iPad。病患在島嶼地圖選今天的關卡，看完示範、舉手 1.5 秒開始，鏡頭即時判斷動作有沒有到位，用國語或台語報數；做完看到分數和星等，再回報疼痛 0 到 10 分。
 結果上傳後同時送到兩端：醫師在疼痛 7 分以上、好幾天沒練、服藥率低於七成時收到自動通知；家屬看得到完成率和疼痛趨勢，負責的是動機，可以傳打氣、上傳回憶照片。
 隔天病患打開 App，就會看到新的處方、家人的打氣，還有隨進度在「時光迴廊」解鎖的照片。整個循環上傳的資料邊界很清楚：只有次數、分數和疼痛，影像和骨架座標都留在 iPad 上。（約 60 秒）`,
-  `流程圖裡病患那一條，實際畫面長這樣。打開是一個 3D 島嶼地圖，每天的復健動作就是關卡，做完一關解鎖下一關，拿星星。
-訓練時有語音教練，用雅婷 TTS 做國語和台語，報數、組間休息、動作變慢時的疲勞提醒都會講。做完會看到右邊的結算畫面，分數、星等，再請病患回報疼痛 0 到 10 分，7 分以上會提醒休息並通知醫師。
-還有一個陪伴助手「小伴」，是系統裡第二個邊緣端 AI。它會先查衛教知識和病患自己的處方、用藥，有把握就照原文回答並附出處；開放式聊天才交給 iPad 上 WebGPU 跑的 Qwen2.5。小伴怎麼回答、怎麼守住邊界，第五段會詳細講。（約 50 秒）`,
-  `家屬和醫師那兩條，是這兩個畫面。左邊是家屬端，家屬綁定病患之後，可以看本週完成率、30 天趨勢、疼痛指數和各部位恢復狀況，也可以傳打氣訊息，會直接出現在病患首頁。
-右邊是醫師端開處方的畫面，醫師在人體模型上點要復健的部位，從動作庫挑動作，再設定頻率、組數和角度。
-醫師不用每天盯每一位病人：疼痛偏高、好幾天沒練、完成率偏低，系統會自動通知，醫師先處理需要關心的人。
-不過，三端要看到同一位病患，前提是帳號先綁在一起，這就是第二張流程圖。（約 50 秒）`,
+  `這張是一次訓練從頭到尾的流程。醫師先設定處方，包括動作、組數、次數、角度門檻和容許誤差。病患選今天的任務、看示範，站好後舉手約 1.5 秒開始。
+接著進入逐幀迴圈：每一幀偵測骨架、算角度；如果這一幀沒有可用的關節角度，就提示調整站位，計次狀態不動，等下一幀。
+有角度就照門檻判定：先彎到位、再伸直，才算有效一次。一組做完換下一組，全部完成後結算品質和星等，病患補填疼痛分數，最後同步到 Firebase，家屬和醫師就看得到，醫師可以據此調整下一輪處方。（約 50 秒）`,
+  `這張是 Use Case 圖，整理三種角色在系統裡能做的事。
+左上是病患：群島冒險闖關、跟小伴助手聊天、用藥提醒與打卡、看自己的復健成果與里程碑。其中闖關訓練一定會包含三件事：骨架偵測與計次、語音報數與提醒、結算與疼痛回報，所以用 include 表示。
+右邊是醫師或治療師：用人體模型開立復健處方、設定角度門檻、看復健數據分析、排程回診預約。左下是家屬：監看復健動態、發送鼓勵和上傳時光迴廊的照片。
+中間兩個是三種角色共用的：帳號登入與綁定，家屬靠邀請碼綁定病患；以及即時通訊與通知，例如疼痛偏高時通知醫師和家屬。接下來我們直接用 iPad 示範病患端的使用流程。（約 45 秒）`,
   `第二張流程圖講三個帳號怎麼綁在一起，泳道一樣是醫師、病患、家屬。
 醫師註冊後，系統自動建立一間診所，診所的 ID 就是醫師的帳號 ID，裡面先放 5 位示範病患。醫師選病患、開處方，再產生一組病患邀請碼：6 碼、7 天有效、只能用一次。
 病患拿這組碼註冊，規則確認無誤才寫入綁定資料。接著病患在 App 裡按「邀請家人」，產生家屬碼和 QR Code，家屬掃描就能註冊並綁定；家裡如果有兩位長輩，同一個家屬帳號可以再綁第二位。
-每一步都由 Firestore 安全規則檢查：同一間診所、同一位病患、角色相符、沒用過、也沒過期。這些邀請碼和綁定關係在資料庫裡長什麼樣，下一頁就是。（約 60 秒）`,
+每一步都由 Firestore 安全規則檢查：同一間診所、同一位病患、角色相符、沒用過、也沒過期。這些邀請碼和綁定關係在資料庫裡長什麼樣，下一頁就是。（約 60 秒）
+補充（投影片上已拿掉，用說的）：每一步都有 Firestore 規則把關：同一間診所、同一位病患、角色相符、沒用過也沒過期，才寫得進綁定資料。`,
+  `接下來直接用 iPad 示範。（切換到 iPad 畫面）
+第一，病患端打開島嶼地圖，選今天的動作、看示範說明。第二，站到鏡頭前舉手約 1.5 秒，系統自動開始。
+第三，我們做一次標準的動作，系統語音報數加一；再故意做一次半套，只彎一半就站起來，系統會提醒「幅度不足」，這一下記成無效。
+第四，做完看結算畫面的分數和星等，回報疼痛，再切到家屬端和醫師端，看結果已經同步過去。（約 2～3 分鐘，視現場狀況）`,
   `我們用的 Firestore 是文件式資料庫，但設計時還是先畫 ER 模型，把實體和關係想清楚。
 這張是帳號與權限的部分，剛才流程圖的每一步都對得上：users 存每個帳號的角色；invites 是邀請碼，記錄哪間診所、哪位病患、誰產生、誰用掉；clinics 是診所，ID 就是醫師的 uid，所以一位醫師就是一間診所。
 最關鍵的是 members：帳號加入某間診所時寫一筆，裡面的 patientIds 記錄他能看哪幾位病患。病患帳號只會有一位，家屬可以有好幾位，所以帳號和病患是多對多，靠這個陣列串起來。
 左下角是安全規則實際的寫法：讀任何一筆病患資料前，規則都會查這張表，看這位病患在不在你的 patientIds 裡。（約 55 秒）`,
   `這張是病患資料的部分，全部放在「clinics／醫師 uid」底下，一共 14 種，每一筆都帶 patientId。
 左邊是處方和訓練：plans 是每個動作的參數，也就是前面講的彎曲、伸直門檻和容許誤差；sessions 是每次訓練的結果，有效次數、幅度不足的次數、品質、星等、各分項分數和疼痛分數。右邊是用藥和服藥紀錄。中間下面是其他九種：回診、對話、打氣、通知、時光迴廊、照片，還有小伴的對話和記憶。
-有兩個設計值得提。第一，每筆都帶 patientId，安全規則靠它判斷能不能讀，查詢也一律加上 patientId 條件。第二，文件 ID 由內容組成，像服藥紀錄就是「日期、藥、時段」，處方是「病患、動作」，同一格重送只會覆寫、不會多出一筆，這也是離線補傳不會重複的原因。（約 60 秒）`,
+有兩個設計值得提。第一，每筆都帶 patientId，安全規則靠它判斷能不能讀，查詢也一律加上 patientId 條件。第二，文件 ID 由內容組成，像服藥紀錄就是「日期、藥、時段」，處方是「病患、動作」，同一格重送只會覆寫、不會多出一筆，這也是離線補傳不會重複的原因。（約 60 秒）
+補充（投影片上已拿掉，用說的）：以上都在 clinics/{醫師 uid}/ 底下；每筆都帶 patientId，規則靠它判斷讀寫。`,
   `這一段最後，把權限和同步收在一起。醫療資料的權限要嚴，限制寫在 Firestore 安全規則裡，不是只靠前端隱藏按鈕：醫師只讀得到自己診所的病患，病患只讀自己，家屬只讀綁定的病患；綁定靠的就是剛才的邀請碼。
 居家網路不一定穩，所以訓練結果先寫本機佇列，恢復連線自動補傳；因為文件 ID 由內容組成，重送只會覆寫，不會出現重複紀錄。
 這些行為我們寫了資料層自動化測試 7 項、在 Firestore 模擬器上跑安全規則測試 9 項，目前全部通過。（約 45 秒）`,
@@ -3089,18 +3458,22 @@ CPU 平均 15% 到 25%，連續訓練 30 分鐘大約耗電 10%，不會過熱�
 語料是每位病患一份：26 條衛教，其中 12 條會依診斷過濾，例如膝關節術後的病人不會看到肩膀手術的條目；再加上 App 說明、他自己的用藥和處方動作，以及 13 種意圖的例句，讓意圖和知識放在同一個排名裡比。
 中文斷詞不靠詞典，取單字和相鄰兩個字，單字權重只有 0.35，再做同義詞擴展。檢索分兩路：BM25，加上在本機跑的 multilingual-e5-small 向量模型，兩邊用 RRF 依名次融合。
 最重要的是作答門檻：至少命中兩個二字詞、涵蓋率過半，或者向量相似度夠高、而且明顯領先第二名，才直接回答。
-右邊是評測。開發集 69 題，直接回答的 43 題全對，39 句不該由知識庫回答的閒聊和意圖，一句都沒被搶答。另外留了一份沒拿來調門檻的保留集，Recall 降到七成，但答錯和誤答一樣是 0，沒把握的就交給規則或模型。我們的原則是：寧可不答，也不答錯。（約 70 秒）`,
+右邊是評測。開發集 69 題，直接回答的 43 題全對，39 句不該由知識庫回答的閒聊和意圖，一句都沒被搶答。另外留了一份沒拿來調門檻的保留集，Recall 降到七成，但答錯和誤答一樣是 0，沒把握的就交給規則或模型。我們的原則是：寧可不答，也不答錯。（約 70 秒）
+補充（投影片上已拿掉，用說的）：沒把握的題目（開發集 26 題）不硬答，交給規則引擎或語言模型；數字來自 npm run eval:rag，評測集為自編，題數不多。`,
   `至於交給模型直接生成的那條路，我們設了兩種邊界。
 左邊是知識邊界，管它說什麼：命中的衛教原文引用，不讓模型改寫，所以審過的句子就是病人看到的句子，下面附出處；衛教依診斷過濾；生成時提示詞只放 App 的即時資料和檢索到的參考，明確要求不加入裡面沒有的醫療建議、不診斷、不開藥；緊急狀況完全不走生成。
 右邊是權限邊界，管它看誰的資料，一共四層：最底層是 Firestore 規則，小伴的對話和記憶，病患只能寫自己的；索引層，每位病患一份索引，別人的資料根本不在裡面；輸入層，問到別人就直接拒絕，對話歷史和記憶也先濾掉；輸出層，模型如果講出其他病患的姓名或病歷號，整段換成拒絕，也不寫進記憶。
-這些行為都有單元測試，10 項全部通過。（約 65 秒）`,
+這些行為都有單元測試，10 項全部通過。（約 65 秒）
+補充（投影片上已拿掉，用說的）：小伴檢索與路由的單元測試 10 項（含隱私防護、安全回覆不受檢索影響）全部通過。`,
   `技術和系統都講完了。最後一段放到市場上比一比：國外有沒有人在做？跟他們比，我們站在哪？（約 12 秒）`,
   `先看市場。國外，鏡頭式的數位復健已經是很大的生意：Hinge Health 2025 年營收 5.88 億美元、成長 51%，會員約 78 萬人，去年五月上市；它的 TrueMotion 就是用手機鏡頭做 3D 動作分析，不用感測器。今年一月，Sword Health 以 2.85 億美元併購 Kaia Health，Kaia 的動作教練也是用前鏡頭即時評估姿勢。
 台灣這邊，需要的人很多：2024 年符合長照資格的約 55.8 萬人；但全國執業的物理治療師在 2025 年是 9,138 位，而且這是醫院、診所、長照所有場域加起來的數字。
-所以國外已經證明「鏡頭加上治療師遠端追蹤」這條路走得通；台灣缺的是聽得懂台語、接得上院所的居家版本。（約 55 秒）`,
-  `開頭比的是技術路線，這裡換成實際的產品。我們挑了五個比較，國外三個：Hinge Health、Sword Health、Exer Health；台灣兩個：結合物理治療所的 Youdon 優動，以及居家健身的 JoiiSports，Uniigym 這類健身 App 的情況也和 JoiiSports 類似。
-只用鏡頭、不必穿戴，大部分都做得到，Sword 則是以穿戴感測器為主。影像只在裝置上處理，Exer 和 JoiiSports 有明確寫出來，其他三家查不到公開說明，我們就標「未公開」。由醫療人員開處方，除了健身類的 JoiiSports，其他都有。
-台語語音這一列，其他五家都沒有。在我們比較的產品裡，四格同時做到的只有本系統。這張表是依各家官網、App Store 說明和新聞整理的，查詢時間是 2026 年 12 月。（約 50 秒）`,
+所以國外已經證明「鏡頭加上治療師遠端追蹤」這條路走得通；台灣缺的是聽得懂台語、接得上院所的居家版本。（約 55 秒）
+補充（投影片上已拿掉，用說的）：資料來源：Hinge Health 2025 年第四季財報、Sword Health 新聞稿（2026/1/28）、衛福部統計（遠見雜誌引述）。`,
+  `跟市面上的產品比。我們挑了國內外 7 個用鏡頭或數位方式做復健的產品，資料都來自各家官網。
+前兩列是基本能力：鏡頭即時骨架辨識、不需穿戴，Kemtai、Kaia、Hinge、MotionArc 這些國外產品也都做得到，代表我們的技術跟國際產品同等級。
+差別在後面幾列：即時語音回饋有一半的產品有，但用台語這類本土語言引導長輩做復健的，只有我們；AI 對話陪伴也只有我們和 Hinge 有。
+一句話總結我們的優勢：一台 iPad、不用穿戴裝置，用台語語音陪長輩在家復健，醫師同步掌握進度。（約 45 秒）`,
   `整理成四個優勢。
 第一，兩個 AI 都在裝置上：看動作的骨架模型和小伴都在 iPad 上跑，上傳的只有次數、分數和疼痛。Exer 和 JoiiSports 也不上傳影像，但沒有裝置端的問答助手。
 第二，長輩聽得懂：報數、休息提醒、小伴的回覆都有台語，這是比較的產品都沒有的。
@@ -3108,6 +3481,7 @@ CPU 平均 15% 到 25%，連續訓練 30 分鐘大約耗電 10%，不會過熱�
 第四，AI 有出處也有邊界：衛教原文引用並附出處，評測 0 答錯，問到別人的資料直接拒絕。
 切入點上，我們不打算自己開診所，而是當醫院復健科和物理治療所的居家延伸：治療師開處方，病患在家練，家屬一起看。
 我們希望讓在家復健的長輩，身邊多一個看得懂動作、也聽得懂台語的夥伴。（約 60 秒）`,
+  `最後附上參考資料來源：背景統計、市場數字、競品比較的官網，以及用到的模型與演算法文獻。（停留幾秒即可）`,
   `以上是我們的報告，謝謝各位老師和同學，歡迎提問。後面還有幾頁備用的技術細節，被問到時再翻。（約 10 秒）`,
   `這是推論迴圈的核心程式。我們用 requestAnimationFrame 每一幀叫一次，但關鍵是這個 busy 旗標：上一幀的推論還沒回來，這一幀就直接跳過。
 如果不這樣做，推論比畫面慢的時候，請求會一直排隊，骨架就會越來越落後。丟幀的話，使用者看到的永遠是最新的一幀。

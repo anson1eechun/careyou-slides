@@ -32,10 +32,10 @@ jobs:
           OPEN_SLIDE_BASE="$BASE" npm run build
       - name: SPA fallbacks for deep links
         run: |
-          mkdir -p dist/s/careyou-edge-pose/presenter
+          mkdir -p dist/s/careyou-clean/presenter
           cp dist/index.html dist/404.html
-          cp dist/index.html dist/s/careyou-edge-pose/index.html
-          cp dist/index.html dist/s/careyou-edge-pose/presenter/index.html
+          cp dist/index.html dist/s/careyou-clean/index.html
+          cp dist/index.html dist/s/careyou-clean/presenter/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
