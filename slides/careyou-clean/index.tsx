@@ -2806,6 +2806,69 @@ const Advantages: Page = () => (
   </Frame>
 );
 
+const RefGroup = ({ x, y, w, title, items }: { x: number; y: number; w: number; title: string; items: string[] }) => (
+  <div style={{ position: 'absolute', left: x, top: y, width: w }}>
+    <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--osd-accent)', marginBottom: 12 }}>{title}</div>
+    {items.map((t) => (
+      <div key={t} style={{ fontSize: 23, lineHeight: 1.45, padding: '7px 0', borderBottom: `1px solid ${line}` }}>{t}</div>
+    ))}
+  </div>
+);
+
+const CMP_LINKS: [string, string, string][] = [
+  ['Kemtai', 'kemtai.com/product', 'https://kemtai.com/product/'],
+  ['Kaia Health', 'kaiahealth.com/motion-coach', 'https://kaiahealth.com/motion-coach/'],
+  ['Hinge Health', 'hingehealth.com', 'https://www.hingehealth.com/'],
+  ['Physitrack', 'physitrack.com', 'https://www.physitrack.com/'],
+  ['Motuslink', 'motuslink.com', 'https://motuslink.com/'],
+  ['工研院上肢復健', 'itri.org.tw（數位上肢復健系統）', 'https://www.itri.org.tw/English/ListStyle.aspx?DisplayStyle=01_content&MGID=1345640076155323206&MmmID=1345425663404437446&SiteID=1'],
+  ['MotionArc', 'motionarc.ai/product', 'https://motionarc.ai/product/'],
+];
+
+const References: Page = () => (
+  <Frame>
+    <Head eyebrow="參考資料" title="參考資料來源" />
+    <RefGroup
+      x={PAD}
+      y={240}
+      w={800}
+      title="背景與市場"
+      items={[
+        '國家發展委員會（2024）。中華民國人口推估',
+        'Levin et al. (2015)：代償動作與復健成效',
+        '衛生福利部統計：長照需求人數、執業物理治療師人數（遠見雜誌引述）',
+        'Hinge Health 2025 年第四季財報',
+        'Sword Health 新聞稿（2026/1/28）：併購 Kaia Health',
+      ]}
+    />
+    <div style={{ position: 'absolute', left: PAD, top: 580, width: 800 }}>
+      <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--osd-accent)', marginBottom: 8 }}>競品比較（各家官網）</div>
+      {CMP_LINKS.map(([name, label, href]) => (
+        <div key={name} style={{ display: 'flex', fontSize: 23, lineHeight: 1.45, padding: '5px 0', borderBottom: `1px solid ${line}` }}>
+          <span style={{ width: 250, flexShrink: 0 }}>{name}</span>
+          <a href={href} target="_blank" rel="noreferrer" style={{ color: 'var(--osd-text)', textDecoration: 'none' }}>{label}</a>
+        </div>
+      ))}
+    </div>
+    <RefGroup
+      x={1000}
+      y={240}
+      w={800}
+      title="技術與方法"
+      items={[
+        'Bazarevsky et al. (2020). BlazePose: On-device Real-time Body Pose Tracking. arXiv:2006.10204',
+        'Google (2021). MoveNet. TensorFlow Hub',
+        'Casiez, Roussel & Vogel (2012). 1€ Filter. CHI 2012',
+        'Balasubramanian et al. (2015). On the analysis of movement smoothness. J NeuroEng Rehabil',
+        'Stenum, Rossi & Roemmich (2021). Two-dimensional video-based analysis of human gait using pose estimation. PLOS Comput Biol',
+        'Robertson & Zaragoza (2009). The Probabilistic Relevance Framework: BM25 and Beyond',
+        'Cormack, Clarke & Büttcher (2009). Reciprocal Rank Fusion. SIGIR 2009',
+        'Wang et al. (2022). Text Embeddings by Weakly-Supervised Contrastive Pre-training (E5). arXiv:2212.03533',
+      ]}
+    />
+  </Frame>
+);
+
 const Thanks: Page = () => (
   <HeroShell>
     <div style={{ position: 'absolute', left: 140, top: 260 }}>
@@ -2831,7 +2894,7 @@ const SideNote = ({ n, title, body }: { n: string; title: string; body: string }
     <NumDot n={n} size={44} bg={amberFill} />
     <div>
       <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700, lineHeight: 1.3 }}>{title}</div>
-      <p style={{ margin: '10px 0 0', fontSize: 30, lineHeight: 1.55, color: muted }}>{body}</p>
+      <p style={{ margin: '10px 0 0', fontSize: 26, lineHeight: 1.55, color: muted }}>{body}</p>
     </div>
   </div>
 );
@@ -2871,13 +2934,13 @@ const FlowCard = ({
       }}
     >
       <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700, lineHeight: 1.3 }}>{title}</div>
-      <p style={{ margin: '12px 0 0', fontSize: 30, lineHeight: 1.5, color: muted }}>{body}</p>
+      <p style={{ margin: '12px 0 0', fontSize: 26, lineHeight: 1.5, color: muted }}>{body}</p>
     </div>
   );
 };
 
 const Formula = ({ children }: { children: ReactNode }) => (
-  <div style={{ fontFamily: mono, fontSize: 29, lineHeight: 1.7, color: 'var(--osd-text)' }}>{children}</div>
+  <div style={{ fontFamily: mono, fontSize: 25, lineHeight: 1.7, color: 'var(--osd-text)' }}>{children}</div>
 );
 
 const StageCard = ({ x, n, title, children }: { x: number; n: string; title: string; children: ReactNode }) => (
@@ -2910,7 +2973,7 @@ const InferenceLoop: Page = () => (
         lineHeight: 1.55,
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--osd-font-body)', fontSize: 22, color: tealMid, marginBottom: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--osd-font-body)', fontSize: 20, color: tealMid, marginBottom: 12 }}>
         <span>● ● ●</span>
         <span>hooks/usePoseDetection.ts（節錄、簡化）</span>
       </div>
@@ -3006,7 +3069,7 @@ const HealthCheck: Page = () => (
           <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700, color: amber }}>
             為什麼不一看到沒點就切？
           </div>
-          <p style={{ margin: '14px 0 0', fontSize: 32, lineHeight: 1.6 }}>
+          <p style={{ margin: '14px 0 0', fontSize: 28, lineHeight: 1.6 }}>
             畫面沒有點，可能是模型壞了，也可能只是使用者走去拿椅子。先問第二個模型，再決定。
           </p>
         </div>
@@ -3029,7 +3092,7 @@ const Coordinates: Page = () => (
           vw × vh
         </text>
       </svg>
-      <p style={{ margin: '14px 0 0', fontSize: 30, lineHeight: 1.5 }}>原始影片座標，模型端不翻轉。</p>
+      <p style={{ margin: '14px 0 0', fontSize: 26, lineHeight: 1.5 }}>原始影片座標，模型端不翻轉。</p>
     </StageCard>
     <ArrowH x={644} y={450} w={52} />
     <StageCard x={700} n="2" title="cover 縮放、置中">
@@ -3040,6 +3103,7 @@ const Coordinates: Page = () => (
         <br />
         oy = (ch − vh·s) / 2
       </Formula>
+      <p style={{ margin: '14px 0 0', fontSize: 24, lineHeight: 1.5, color: muted }}>影片用 object-fit: cover 填滿畫面，比例取大的那邊。</p>
     </StageCard>
     <ArrowH x={1224} y={450} w={52} />
     <StageCard x={1280} n="3" title="畫骨架時才鏡像">
@@ -3048,6 +3112,9 @@ const Coordinates: Page = () => (
         <br />
         y′ = oy + y·s
       </Formula>
+      <p style={{ margin: '14px 0 0', fontSize: 24, lineHeight: 1.5, color: muted }}>
+        影片本身用 CSS 鏡像；骨架在畫布上用 cw − x 鏡像，兩者各一次、剛好對齊。
+      </p>
     </StageCard>
     <Card
       style={{
@@ -3062,13 +3129,13 @@ const Coordinates: Page = () => (
       }}
     >
       <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700, color: amber }}>踩過的坑</div>
-      <p style={{ margin: '12px 0 0', fontSize: 31, lineHeight: 1.55 }}>
+      <p style={{ margin: '12px 0 0', fontSize: 27, lineHeight: 1.55 }}>
         早期版本模型設 flipHorizontal: true，影片又用 CSS 鏡像，座標被翻了兩次，骨架左右錯開。後來規定：模型只吃原始影像，鏡像只在畫面做一次。
       </p>
     </Card>
     <Card style={{ position: 'absolute', left: 1220, top: 690, width: 580, height: 250, padding: '28px 36px' }}>
       <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700 }}>Retina 畫布</div>
-      <p style={{ margin: '12px 0 0', fontSize: 31, lineHeight: 1.55 }}>
+      <p style={{ margin: '12px 0 0', fontSize: 27, lineHeight: 1.55 }}>
         canvas 尺寸乘上 devicePixelRatio，再用 setTransform 縮回 CSS 座標，線條才不會糊。
       </p>
     </Card>
@@ -3120,6 +3187,7 @@ export default [
   MarketDemand,
   Competitors,
   Advantages,
+  References,
   Thanks,
   InferenceLoop,
   HealthCheck,
@@ -3273,6 +3341,7 @@ CPU 平均 15% 到 25%，連續訓練 30 分鐘大約耗電 10%，不會過熱�
 第四，AI 有出處也有邊界：衛教原文引用並附出處，評測 0 答錯，問到別人的資料直接拒絕。
 切入點上，我們不打算自己開診所，而是當醫院復健科和物理治療所的居家延伸：治療師開處方，病患在家練，家屬一起看。
 我們希望讓在家復健的長輩，身邊多一個看得懂動作、也聽得懂台語的夥伴。（約 60 秒）`,
+  `最後附上參考資料來源：背景統計、市場數字、競品比較的官網，以及用到的模型與演算法文獻。（停留幾秒即可）`,
   `以上是我們的報告，謝謝各位老師和同學，歡迎提問。後面還有幾頁備用的技術細節，被問到時再翻。（約 10 秒）`,
   `這是推論迴圈的核心程式。我們用 requestAnimationFrame 每一幀叫一次，但關鍵是這個 busy 旗標：上一幀的推論還沒回來，這一幀就直接跳過。
 如果不這樣做，推論比畫面慢的時候，請求會一直排隊，骨架就會越來越落後。丟幀的話，使用者看到的永遠是最新的一幀。
