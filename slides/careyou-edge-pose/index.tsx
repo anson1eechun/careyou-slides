@@ -424,72 +424,6 @@ const Cover: Page = () => (
   </div>
 );
 
-const Marker = ({ n, x, y }: { n: string; x: number; y: number }) => (
-  <div style={{ position: 'absolute', left: x - 26, top: y - 26 }}>
-    <span
-      style={{
-        width: 52,
-        height: 52,
-        borderRadius: '50%',
-        background: amberFill,
-        color: '#fff',
-        border: '4px solid #fff',
-        boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontFamily: 'var(--osd-font-display)',
-        fontWeight: 700,
-        fontSize: 26,
-        boxSizing: 'border-box',
-      }}
-    >
-      {n}
-    </span>
-  </div>
-);
-
-const Callout = ({ n, value, label }: { n: string; value: string; label: string }) => (
-  <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
-    <NumDot n={n} size={48} bg={amberFill} />
-    <div>
-      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 52, fontWeight: 700, lineHeight: 1.1 }}>
-        {value}
-      </div>
-      <div style={{ fontSize: 26, color: muted, marginTop: 10, lineHeight: 1.45 }}>{label}</div>
-    </div>
-  </div>
-);
-
-const FirstLook: Page = () => (
-  <Frame>
-    <Head eyebrow="實機畫面 · iPad 前鏡頭" title="這是 iPad 鏡頭前的一次半蹲起" />
-    <div style={{ position: 'absolute', left: PAD, top: 250 }}>
-      <Shot src={liveFlex} w={1100} h={705} alt="半蹲起即時骨架辨識實機畫面" />
-      <Marker n="1" x={400} y={300} />
-      <Marker n="2" x={812} y={200} />
-      <Marker n="3" x={812} y={338} />
-      <Marker n="4" x={334} y={31} />
-    </div>
-    <div
-      style={{
-        position: 'absolute',
-        left: 1290,
-        right: PAD,
-        top: 280,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 44,
-      }}
-    >
-      <Callout n="1" value="33 點骨架" label="BlazePose Full，此刻 26 點可見" />
-      <Callout n="2" value="125°" label="左膝即時角度，目標 110°–165°" />
-      <Callout n="3" value="5 / 10" label="第 2 組，系統自動計次" />
-      <Callout n="4" value="38 FPS" label="全在 iPad 上算，影像不上傳" />
-    </div>
-  </Frame>
-);
-
 const AgendaRow = ({ n, title, desc, core = false }: { n: string; title: string; desc: string; core?: boolean }) => (
   <div
     style={{
@@ -528,11 +462,11 @@ const Agenda: Page = () => (
     <Head eyebrow="目錄" title="今天的路線" />
     <div style={{ position: 'absolute', left: PAD, right: PAD, top: 262 }}>
       <AgendaRow n="01" title="問題與做法" desc="居家復健缺什麼、現有方案卡在哪" />
-      <AgendaRow n="02" title="邊緣端骨架感知" desc="模型選型、推論迴圈、備援切換、座標對齊、延遲實測" core />
-      <AgendaRow n="03" title="從角度到計次" desc="夾角公式、遮蔽處理、計次狀態機、處方參數、準確度實驗" core />
+      <AgendaRow n="02" title="邊緣端骨架感知" desc="資料架構、雙模型與 3D 座標、關鍵點、延遲實測" core />
+      <AgendaRow n="03" title="從角度到計次" desc="3D 夾角、濾波與選邊、分區計次、品質評分、驗證" core />
       <AgendaRow n="04" title="三端照護與資料設計" desc="三方使用流程、資料庫 ER 模型、角色權限" />
       <AgendaRow n="05" title="小伴：有邊界的 AI" desc="規則引擎＋RAG 檢索、知識與權限邊界" core />
-      <AgendaRow n="06" title="市場與結論" desc="市場調查與競品、優勢與切入點、限制與下一步" />
+      <AgendaRow n="06" title="市場與結論" desc="市場調查、競品比較、優勢與切入點" />
     </div>
   </Frame>
 );
@@ -869,11 +803,11 @@ const Architecture: Page = () => (
       </div>
       <FlowBox n="1" title="前鏡頭影像" sub="getUserMedia · 1280×720" />
       <Down />
-      <FlowBox n="2" title="BlazePose Full 推論" sub="TensorFlow.js · 33 個關鍵點" />
+      <FlowBox n="2" title="BlazePose Full 推論" sub="33 個關鍵點 ＋ 3D 世界座標" />
       <Down />
-      <FlowBox n="3" title="關節角度" sub="三點夾角 θ" />
+      <FlowBox n="3" title="關節角度訊號" sub="3D 夾角 · 中位數 · One-Euro" />
       <Down />
-      <FlowBox n="4" title="計次與品質" sub="狀態機 · 品質分數 Q" />
+      <FlowBox n="4" title="計次與品質" sub="分區計次 · 四項品質分數" />
       <Down />
       <FlowBox n="5" title="本機快取＋待同步佇列" sub="斷線先存，恢復後補傳" />
     </Card>
@@ -919,8 +853,9 @@ const Architecture: Page = () => (
       </div>
       <div style={{ whiteSpace: 'pre' }}>{'{'}</div>
       <div style={{ whiteSpace: 'pre' }}>{'  "exerciseId": "bridge",'}</div>
-      <div style={{ whiteSpace: 'pre' }}>{'  "stars": 3, "quality": 100,'}</div>
-      <div style={{ whiteSpace: 'pre' }}>{'  "validReps": 20, "invalidReps": 0,'}</div>
+      <div style={{ whiteSpace: 'pre' }}>{'  "stars": 2, "quality": 86,'}</div>
+      <div style={{ whiteSpace: 'pre' }}>{'  "validReps": 10, "invalidReps": 1,'}</div>
+      <div style={{ whiteSpace: 'pre' }}>{'  "metrics": { "rom": 92, … },'}</div>
       <div style={{ whiteSpace: 'pre' }}>{'  "durationSec": 65, "painLevel": 2'}</div>
       <div style={{ whiteSpace: 'pre' }}>{'}'}</div>
     </div>
@@ -965,14 +900,14 @@ const Models: Page = () => (
   <Frame>
     <Head eyebrow="02 邊緣端骨架感知" title="兩個模型：BlazePose 為主，MoveNet 備援" />
     <ModelCard x={PAD} role="主模型" roleColor="#fff" roleBg="var(--osd-accent)" name="BlazePose Full" sub="細節多，適合全身復健動作">
-      <KV k="關鍵點" v="33 點，含手指、腳跟、腳尖" />
+      <KV k="關鍵點" v="33 點＋3D 世界座標（公尺）" />
       <KV k="執行環境" v="MediaPipe runtime（WebAssembly）" />
       <KV k="模型來源" v="pose_landmark_full.tflite（隨 App 打包）" />
       <KV k="平滑" v={<code style={{ fontFamily: mono, fontSize: 26 }}>enableSmoothing: true</code>} />
       <KV k="使用時機" v="預設使用" />
     </ModelCard>
     <ModelCard x={980} role="備援" roleColor={amber} roleBg={amberSoft} name="MoveNet Lightning" sub="點少但輕，啟動快">
-      <KV k="關鍵點" v="17 點（COCO 格式）" />
+      <KV k="關鍵點" v="17 點，只有 2D 影像座標" />
       <KV k="執行環境" v="TensorFlow.js WebGL，不支援時退 CPU" />
       <KV k="模型來源" v="SinglePose Lightning，預設自 TF Hub 載入" />
       <KV k="平滑" v={<code style={{ fontFamily: mono, fontSize: 26 }}>enableSmoothing: true</code>} />
@@ -1033,263 +968,6 @@ const Keypoints: Page = () => (
   </Frame>
 );
 
-const Cm = ({ children }: { children: ReactNode }) => <span style={{ color: '#8FB8AC' }}>{children}</span>;
-const Kw = ({ children }: { children: ReactNode }) => <span style={{ color: '#F0B46A' }}>{children}</span>;
-const Ln = ({ children }: { children?: ReactNode }) => <div style={{ whiteSpace: 'pre', minHeight: '1em' }}>{children}</div>;
-
-const SideNote = ({ n, title, body }: { n: string; title: string; body: string }) => (
-  <div style={{ display: 'flex', gap: 20, marginBottom: 40 }}>
-    <NumDot n={n} size={44} bg={amberFill} />
-    <div>
-      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700, lineHeight: 1.3 }}>{title}</div>
-      <p style={{ margin: '10px 0 0', fontSize: 26, lineHeight: 1.55, color: muted }}>{body}</p>
-    </div>
-  </div>
-);
-
-const InferenceLoop: Page = () => (
-  <Frame>
-    <Head eyebrow="02 邊緣端骨架感知" title="推論迴圈：寧可丟幀，也不排隊" />
-    <div
-      style={{
-        position: 'absolute',
-        left: PAD,
-        top: 250,
-        width: 1060,
-        height: 720,
-        boxSizing: 'border-box',
-        background: codeBg,
-        borderRadius: 'var(--osd-radius)',
-        padding: '22px 36px',
-        color: codeText,
-        fontFamily: mono,
-        fontSize: 24,
-        lineHeight: 1.55,
-      }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--osd-font-body)', fontSize: 20, color: tealMid, marginBottom: 12 }}>
-        <span>● ● ●</span>
-        <span>hooks/usePoseDetection.ts（節錄、簡化）</span>
-      </div>
-      <Ln>
-        <Kw>const</Kw> loop = () =&gt; {'{'}
-      </Ln>
-      <Ln>
-        {'  '}<Kw>if</Kw> (!running) <Kw>return</Kw>;
-      </Ln>
-      <Ln>{'  requestAnimationFrame(loop);'}</Ln>
-      <Ln>
-        {'  '}<Cm>// 上一幀還在推論：直接跳過這一幀</Cm>
-      </Ln>
-      <Ln>
-        {'  '}<Kw>if</Kw> (busy || !detector) <Kw>return</Kw>;
-      </Ln>
-      <Ln>{'  busy = true;'}</Ln>
-      <Ln>{'  detector'}</Ln>
-      <Ln>{'    .estimatePoses(video, { flipHorizontal: false, maxPoses: 1 })'}</Ln>
-      <Ln>{'    .then((poses) => {'}</Ln>
-      <Ln>
-        {'      onPose(poses[0]?.keypoints ?? []); '}<Cm>// 角度、計次、舉手</Cm>
-      </Ln>
-      <Ln>
-        {'      errors = 0; frames++;              '}<Cm>// 每秒結算 FPS</Cm>
-      </Ln>
-      <Ln>{'    })'}</Ln>
-      <Ln>{'    .catch(() => {'}</Ln>
-      <Ln>
-        {'      '}<Kw>if</Kw> (++errors &gt;= 30) showRetry(); <Cm>// 連續失敗才報錯</Cm>
-      </Ln>
-      <Ln>{'    })'}</Ln>
-      <Ln>{'    .finally(() => { busy = false; });'}</Ln>
-      <Ln>{'};'}</Ln>
-    </div>
-    <div style={{ position: 'absolute', left: 1240, right: PAD, top: 262 }}>
-      <Steps>
-        <Step>
-          <SideNote n="1" title="丟幀，不排隊" body="推論比畫面慢時，請求不會越堆越多；使用者看到的骨架永遠是最新一幀。" />
-        </Step>
-        <Step>
-          <SideNote n="2" title="只追一個人、模型端不鏡像" body="maxPoses: 1；flipHorizontal: false，鏡像交給畫面處理。" />
-        </Step>
-        <Step>
-          <SideNote n="3" title="偶發失敗不中斷" body="單幀失敗直接略過，連續 30 次才進錯誤畫面，讓使用者重試。" />
-        </Step>
-      </Steps>
-    </div>
-  </Frame>
-);
-
-const FlowCard = ({
-  x,
-  y,
-  w,
-  h,
-  title,
-  body,
-  tone = 'plain',
-}: {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  title: string;
-  body: string;
-  tone?: 'plain' | 'ask' | 'good' | 'warn';
-}) => {
-  const border = tone === 'ask' ? amberFill : tone === 'good' ? 'var(--osd-accent)' : tone === 'warn' ? amberFill : line;
-  const bg = tone === 'good' ? tealSoft : tone === 'warn' ? amberSoft : card;
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        left: x,
-        top: y,
-        width: w,
-        height: h,
-        boxSizing: 'border-box',
-        background: bg,
-        border: `3px solid ${border}`,
-        borderRadius: 'var(--osd-radius)',
-        padding: '26px 30px',
-      }}
-    >
-      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700, lineHeight: 1.3 }}>{title}</div>
-      <p style={{ margin: '12px 0 0', fontSize: 26, lineHeight: 1.5, color: muted }}>{body}</p>
-    </div>
-  );
-};
-
-const HealthCheck: Page = () => (
-  <Frame>
-    <Head eyebrow="02 邊緣端骨架感知" title="健康檢查：分清楚「模型壞了」和「人走開了」" />
-    <FlowCard x={120} y={270} w={480} h={180} title="BlazePose 持續推論" body="每幀計算可見點（score ≥ 0.25）" />
-    <Steps>
-      <Step>
-        <ArrowH x={604} y={360} w={72} />
-        <FlowCard x={680} y={270} w={480} h={180} tone="ask" title="可見點 < 5，連續 90 幀？" body="約 3 秒幾乎看不到人" />
-      </Step>
-      <Step>
-        <ArrowH x={1164} y={360} w={72} />
-        <FlowCard x={1240} y={270} w={560} h={180} title="臨時建立 MoveNet" body="拿同一幀再推論一次" />
-      </Step>
-      <Step>
-        <svg style={{ position: 'absolute', left: 0, top: 0 }} width={1920} height={1080}>
-          <path d="M1520 452 V530 H960 V592" fill="none" stroke="#0F766E" strokeWidth={4} />
-          <path d="M1520 530 H1560 V592" fill="none" stroke={amberFill} strokeWidth={4} />
-          <polygon points="950,588 960,606 970,588" fill="#0F766E" />
-          <polygon points="1550,588 1560,606 1570,588" fill={amberFill} />
-        </svg>
-        <FlowCard
-          x={680}
-          y={610}
-          w={560}
-          h={250}
-          tone="good"
-          title="MoveNet 看到 ≥ 5 點"
-          body="是 BlazePose 的問題：切換到 MoveNet、釋放 BlazePose、提示使用者。"
-        />
-        <FlowCard
-          x={1280}
-          y={610}
-          w={520}
-          h={250}
-          tone="warn"
-          title="MoveNet 也看不到"
-          body="是人不在畫面：釋放 MoveNet，繼續用 BlazePose 等人回來。"
-        />
-      </Step>
-      <Step>
-        <div style={{ position: 'absolute', left: 120, top: 610, width: 500 }}>
-          <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700, color: amber }}>
-            為什麼不一看到沒點就切？
-          </div>
-          <p style={{ margin: '14px 0 0', fontSize: 28, lineHeight: 1.6 }}>
-            畫面沒有點，可能是模型壞了，也可能只是使用者走去拿椅子。先問第二個模型，再決定。
-          </p>
-        </div>
-      </Step>
-    </Steps>
-  </Frame>
-);
-
-const Formula = ({ children }: { children: ReactNode }) => (
-  <div style={{ fontFamily: mono, fontSize: 25, lineHeight: 1.7, color: 'var(--osd-text)' }}>{children}</div>
-);
-
-const StageCard = ({ x, n, title, children }: { x: number; n: string; title: string; children: ReactNode }) => (
-  <Card style={{ position: 'absolute', left: x, top: 255, width: 520, height: 390, padding: '30px 34px' }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 18 }}>
-      <NumDot n={n} size={44} />
-      <span style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700 }}>{title}</span>
-    </div>
-    {children}
-  </Card>
-);
-
-const Coordinates: Page = () => (
-  <Frame>
-    <Head eyebrow="02 邊緣端骨架感知" title="座標對齊：鏡像只做一次" />
-    <StageCard x={120} n="1" title="模型輸出">
-      <svg width={452} height={170} style={{ display: 'block' }}>
-        <rect x={60} y={8} width={270} height={152} rx={8} fill={tealSoft} stroke={tealMid} strokeWidth={3} />
-        <circle cx={200} cy={70} r={11} fill={amberFill} />
-        <text x={218} y={62} fontSize={22} fontFamily={mono} fill={amber}>
-          (x, y)
-        </text>
-        <text x={68} y={150} fontSize={20} fontFamily={mono} fill={muted}>
-          vw × vh
-        </text>
-      </svg>
-      <p style={{ margin: '14px 0 0', fontSize: 26, lineHeight: 1.5 }}>原始影片座標，模型端不翻轉。</p>
-    </StageCard>
-    <ArrowH x={644} y={450} w={52} />
-    <StageCard x={700} n="2" title="cover 縮放、置中">
-      <Formula>
-        s&nbsp; = max(cw/vw, ch/vh)
-        <br />
-        ox = (cw − vw·s) / 2
-        <br />
-        oy = (ch − vh·s) / 2
-      </Formula>
-      <p style={{ margin: '14px 0 0', fontSize: 24, lineHeight: 1.5, color: muted }}>影片用 object-fit: cover 填滿畫面，比例取大的那邊。</p>
-    </StageCard>
-    <ArrowH x={1224} y={450} w={52} />
-    <StageCard x={1280} n="3" title="畫骨架時才鏡像">
-      <Formula>
-        x′ = cw − (ox + x·s)
-        <br />
-        y′ = oy + y·s
-      </Formula>
-      <p style={{ margin: '14px 0 0', fontSize: 24, lineHeight: 1.5, color: muted }}>
-        影片本身用 CSS 鏡像；骨架在畫布上用 cw − x 鏡像，兩者各一次、剛好對齊。
-      </p>
-    </StageCard>
-    <Card
-      style={{
-        position: 'absolute',
-        left: 120,
-        top: 690,
-        width: 1060,
-        height: 250,
-        background: amberSoft,
-        border: `2px solid ${amberFill}`,
-        padding: '28px 40px',
-      }}
-    >
-      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700, color: amber }}>踩過的坑</div>
-      <p style={{ margin: '12px 0 0', fontSize: 27, lineHeight: 1.55 }}>
-        早期版本模型設 flipHorizontal: true，影片又用 CSS 鏡像，座標被翻了兩次，骨架左右錯開。後來規定：模型只吃原始影像，鏡像只在畫面做一次。
-      </p>
-    </Card>
-    <Card style={{ position: 'absolute', left: 1220, top: 690, width: 580, height: 250, padding: '28px 36px' }}>
-      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700 }}>Retina 畫布</div>
-      <p style={{ margin: '12px 0 0', fontSize: 27, lineHeight: 1.55 }}>
-        canvas 尺寸乘上 devicePixelRatio，再用 setTransform 縮回 CSS 座標，線條才不會糊。
-      </p>
-    </Card>
-  </Frame>
-);
-
 /* ================= 03 從角度到計次 ================= */
 
 const Sec03: Page = () => <SectionPage n="03" title="從角度到計次" q="33 個點，怎麼變成一次「有效」的動作？" />;
@@ -1298,9 +976,31 @@ const Vec = ({ children }: { children: ReactNode }) => (
   <b style={{ fontStyle: 'italic', fontFamily: mathFont }}>{children}</b>
 );
 
+const ViewRow = ({ label, a, b, c, head = false, hi = false }: { label: string; a: string; b: string; c: string; head?: boolean; hi?: boolean }) => (
+  <div
+    style={{
+      display: 'flex',
+      alignItems: 'center',
+      height: head ? 56 : 68,
+      borderBottom: head ? '2px solid var(--osd-text)' : `1px solid ${line}`,
+      background: hi ? tealSoft : 'transparent',
+      fontSize: head ? 22 : 28,
+      color: head ? muted : 'var(--osd-text)',
+      fontWeight: head ? 600 : 400,
+    }}
+  >
+    <span style={{ width: 300, paddingLeft: 14, fontWeight: head ? 600 : 700 }}>{label}</span>
+    {[a, b, c].map((v, i) => (
+      <span key={i} style={{ width: 240, textAlign: 'center', fontFamily: head ? undefined : mono, fontWeight: hi ? 700 : undefined, color: hi ? tealDeep : undefined }}>
+        {v}
+      </span>
+    ))}
+  </div>
+);
+
 const JointAngle: Page = () => (
   <Frame>
-    <Head eyebrow="03 從角度到計次" title="關節角度：三個點，一個夾角" />
+    <Head eyebrow="03 從角度到計次" title="關節角度：改用 3D 世界座標" />
     <svg style={{ position: 'absolute', left: 120, top: 250 }} width={620} height={700}>
       <defs>
         <marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
@@ -1336,25 +1036,24 @@ const JointAngle: Page = () => (
     </svg>
     <div style={{ position: 'absolute', left: 780, right: PAD, top: 262 }}>
       <div style={{ fontSize: 26, color: muted }}>
-        <Vec>u</Vec> = A − B，<Vec>v</Vec> = C − B
+        <Vec>u</Vec> = A − B，<Vec>v</Vec> = C − B（BlazePose 世界座標，單位公尺）
       </div>
-      <Card style={{ marginTop: 22, padding: '24px 36px', background: 'transparent', boxShadow: 'none' }}>
-        <div style={{ fontSize: 22, color: muted, marginBottom: 8 }}>課本寫法</div>
-        <div style={{ fontFamily: mathFont, fontSize: 40, color: muted }}>
-          θ = arccos( <Vec>u</Vec>·<Vec>v</Vec> / (|<Vec>u</Vec>| |<Vec>v</Vec>|) )
-        </div>
-      </Card>
       <Card style={{ marginTop: 22, padding: '24px 36px', background: tealSoft, border: `2px solid ${tealMid}` }}>
-        <div style={{ fontSize: 22, color: 'var(--osd-accent)', fontWeight: 700, marginBottom: 8 }}>程式實作</div>
+        <div style={{ fontSize: 22, color: 'var(--osd-accent)', fontWeight: 700, marginBottom: 8 }}>程式實作：2D、3D 同一條公式</div>
         <div style={{ fontFamily: mathFont, fontSize: 48, fontWeight: 700 }}>
           θ = atan2( |<Vec>u</Vec> × <Vec>v</Vec>| , <Vec>u</Vec> · <Vec>v</Vec> )
         </div>
-        <div style={{ fontFamily: mono, fontSize: 24, color: muted, marginTop: 10 }}>u × v = uₓv_y − u_yvₓ（2D 外積）</div>
+        <div style={{ fontSize: 24, color: muted, marginTop: 10 }}>不用 arccos：角度接近 0° 或 180° 時，它對座標雜訊非常敏感</div>
       </Card>
-      <p style={{ margin: '30px 0 0', fontSize: 28, lineHeight: 1.6 }}>
-        腿快伸直時 θ → 180°、cos θ → −1，arccos 在這裡斜率發散，座標一點誤差就被放大；atan2 同時看兩個分量，也不必把值夾回 [−1, 1]。
+      <div style={{ fontSize: 26, fontWeight: 700, color: amber, marginTop: 36, marginBottom: 6 }}>
+        為什麼改 3D：坐姿膝伸直的角度誤差（RMSE，度）
+      </div>
+      <ViewRow head label="鏡頭視角" a="正面 0°" b="斜 30°" c="側面 90°" />
+      <ViewRow label="2D 影像座標" a="43.5" b="11.0" c="1.2" />
+      <ViewRow hi label="3D 世界座標" a="1.6" b="1.4" c="1.4" />
+      <p style={{ margin: '16px 0 0', fontSize: 22, color: muted, lineHeight: 1.5 }}>
+        合成資料；影像雜訊 2 px、深度雜訊 ±1 cm 都是假設值。真機的深度誤差還沒量過，App 保留切回 2D 的開關。
       </p>
-      <p style={{ margin: '18px 0 0', fontSize: 24, color: muted }}>輸出 0–180°，四捨五入成整數度，交給計次狀態機。</p>
     </div>
   </Frame>
 );
@@ -1394,21 +1093,21 @@ const Layer = ({ y, n, title, body, code }: { y: number; n: string; title: strin
   </div>
 );
 
-const Occlusion: Page = () => (
+const AngleSignal: Page = () => (
   <Frame>
-    <Head eyebrow="03 從角度到計次" title="遮蔽與抖動：先求穩，再求準" />
+    <Head eyebrow="03 從角度到計次" title="角度訊號：去突波、去抖動、追對邊" />
     <Steps>
       <Step>
-        <Layer y={262} n="1" title="時間平滑" body="偵測器開啟模型內建的平滑濾波，壓掉逐幀抖動" code="enableSmoothing: true" />
+        <Layer y={262} n="1" title="信心值門檻" body="三個點裡最低的可見度低於 0.15 就不算；低於 0.5 標成「量得不可靠」" code="score ≥ 0.15" />
       </Step>
       <Step>
-        <Layer y={430} n="2" title="信心值門檻" body="低於 0.15 的點不拿來算角度；可見與否以 0.25 判斷" code="score < 0.15" />
+        <Layer y={430} n="2" title="三點中位數去突波" body="單一影格的關鍵點飛掉，直接被前後兩格換掉，代價是延遲一格" code="Median3" />
       </Step>
       <Step>
-        <Layer y={598} n="3" title="左右擇優" body="兩側三點的信心值加總，先用清楚的一側，看不到再換邊" code="tripletVisibility()" />
+        <Layer y={598} n="3" title="One-Euro 濾波去抖動" body="截止頻率隨速度升高：靜止時壓抖動，動起來不拖尾" code="fc = 1.5 Hz + 0.02·|v|" />
       </Step>
       <Step>
-        <Layer y={766} n="4" title="看不到就不判斷" body="角度為 null 時狀態機原地不動，只提示「請調整站位」" code="angle === null" />
+        <Layer y={766} n="4" title="追在動的那一側" body="另一側 2 秒內擺動 ≥ 15°、這側 < 8° 才換邊；換邊後計次重新同步" code="excursion ≥ 15°" />
       </Step>
     </Steps>
   </Frame>
@@ -1493,12 +1192,6 @@ const Node = ({ x, w, title, sub }: { x: number; w: number; title: string; sub: 
   </Card>
 );
 
-const EdgeLabel = ({ x, text }: { x: number; text: string }) => (
-  <div style={{ position: 'absolute', left: x, top: 518, width: 160, textAlign: 'center', fontFamily: mono, fontSize: 24, fontWeight: 700, color: 'var(--osd-accent)' }}>
-    {text}
-  </div>
-);
-
 const Outcome = ({ x, good, title, body }: { x: number; good: boolean; title: string; body: string }) => (
   <div
     style={{
@@ -1519,45 +1212,83 @@ const Outcome = ({ x, good, title, body }: { x: number; good: boolean; title: st
   </div>
 );
 
-const RepFsm: Page = () => (
+const ZTick = ({ deg, align }: { deg: number; align: 'left' | 'right' }) => {
+  const x = 120 + (deg - 60) * 14;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: align === 'left' ? x + 4 : x - 124,
+        top: 404,
+        width: 120,
+        textAlign: align,
+        fontFamily: mono,
+        fontSize: 22,
+        color: muted,
+      }}
+    >
+      {deg}°
+    </div>
+  );
+};
+
+const Zone = ({ from, to, bg, color, hatch = false, round, children }: { from: number; to: number; bg: string; color: string; hatch?: boolean; round?: string; children?: ReactNode }) => (
+  <div
+    style={{
+      position: 'absolute',
+      left: 120 + (from - 60) * 14,
+      top: 316,
+      width: (to - from) * 14,
+      height: 64,
+      background: hatch ? `repeating-linear-gradient(135deg, ${bg} 0 8px, transparent 8px 14px)` : bg,
+      borderRadius: round,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontSize: 28,
+      fontWeight: 700,
+      color,
+    }}
+  >
+    {children}
+  </div>
+);
+
+const RepSegment: Page = () => (
   <Frame>
-    <Head eyebrow="03 從角度到計次" title="計次狀態機：要先彎到位，伸直才算數" />
+    <Head eyebrow="03 從角度到計次" title="計次：分區、遲滯、確認" />
     <div style={{ position: 'absolute', left: PAD, top: 252, fontSize: 24, color: muted }}>
-      以半蹲起為例：flexed 110°、extended 165°、tol ±16° → 彎到位 θ ≤ 126°，伸直 θ ≥ 149°
+      以半蹲起為例：flexed 110°、extended 165°、tol 16° → 彎曲區 ≤ 126°、伸直區 ≥ 149°；斜線是 4° 的遲滯帶
     </div>
-    <div style={{ position: 'absolute', left: 120, top: 316, width: 924, height: 64, background: tealSoft, borderRadius: '14px 0 0 14px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 700, color: tealDeep }}>
-      彎到位（isFlexed）
-    </div>
-    <div style={{ position: 'absolute', left: 1044, top: 316, width: 196, height: 64, background: line, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, color: muted }}>
-      彎曲中
-    </div>
-    <div style={{ position: 'absolute', left: 1240, top: 316, width: 126, height: 64, background: '#EFE9DF', borderLeft: `2px dashed ${muted}`, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, color: muted }}>
-      緩衝
-    </div>
-    <div style={{ position: 'absolute', left: 1366, top: 316, width: 434, height: 64, background: amberSoft, borderRadius: '0 14px 14px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 700, color: amber }}>
-      伸直（isExtended）
-    </div>
+    <Zone from={60} to={126} bg={tealSoft} color={tealDeep} round="14px 0 0 14px">
+      彎曲區
+    </Zone>
+    <Zone from={126} to={130} bg={tealMid} color={tealDeep} hatch />
+    <Zone from={130} to={145} bg={line} color={muted}>
+      <span style={{ fontSize: 24, fontWeight: 400 }}>中間地帶</span>
+    </Zone>
+    <Zone from={145} to={149} bg={amberFill} color={amber} hatch />
+    <Zone from={149} to={180} bg={amberSoft} color={amber} round="0 14px 14px 0">
+      伸直區
+    </Zone>
     <Tick deg={60} />
     <Tick deg={90} />
     <Tick deg={110} label="110° flexed" />
-    <Tick deg={126} />
-    <Tick deg={140} />
-    <Tick deg={149} />
+    <ZTick deg={126} align="right" />
+    <ZTick deg={130} align="left" />
+    <ZTick deg={145} align="right" />
+    <ZTick deg={149} align="left" />
     <Tick deg={165} label="165° ext." />
     <Tick deg={180} />
     <Steps>
       <Step>
-        <Node x={120} w={420} title="伸直" sub="phase = extended" />
-        <ArrowH x={548} y={600} w={144} />
-        <EdgeLabel x={540} text="θ < 140°" />
-        <Node x={700} w={480} title="彎曲中" sub="phase = bending" />
-        <ArrowH x={1188} y={600} w={144} />
-        <EdgeLabel x={1180} text="θ ≤ 126°" />
-        <Node x={1340} w={460} title="彎到位" sub="phase = flexed" />
+        <Node x={120} w={540} title="遲滯" sub="進彎曲區 ≤ 126°，超過 130° 才算離開" />
+        <Node x={690} w={540} title="確認" sub="連續 2 格都在新區域，才算換區" />
+        <Node x={1260} w={540} title="最短間隔" sub="兩次計次至少相隔 600 ms" />
       </Step>
       <Step>
-        <Outcome x={120} good title="彎到位再伸直 → 有效 +1" body="從「彎到位」回到 θ ≥ 149°：語音報數，等下一輪。" />
-        <Outcome x={980} good={false} title="沒彎到位就站回來 → 無效 +1" body="從「彎曲中」直接回到 θ ≥ 149°：語音提醒「幅度不足」。" />
+        <Outcome x={120} good title="到過彎曲區、回到伸直區 → +1" body="進伸直區那一刻計次、語音報數；等動作停下來，再整理這一下的完整軌跡。" />
+        <Outcome x={980} good={false} title="沒到目標就折返 → 記成「嘗試」" body="走過中間地帶四成以上、持續 0.4 秒以上：不計次，但列入評分並語音提醒。" />
       </Step>
     </Steps>
   </Frame>
@@ -1582,8 +1313,8 @@ const LiveProof: Page = () => (
     <div style={{ position: 'absolute', left: 958, top: 262 }}>
       <Shot src={liveFlex} w={842} h={540} alt="膝關節彎曲 125 度，保持彎曲準備伸直" />
     </div>
-    <ProofCaption x={PAD} w={783} state="伸直" line1="θ = 180° ≥ 149°" line2="這一輪已彎到位 → 「標準動作！+1 次」（7/10）" />
-    <ProofCaption x={958} w={842} state="彎曲" line1="θ = 125° ≤ 126°" line2="彎曲到位，等待伸直 → 「保持彎曲，準備伸直」（5/10）" />
+    <ProofCaption x={PAD} w={783} state="伸直" line1="θ = 180° ≥ 149°" line2="這一下到過彎曲區 → 「標準動作！+1 次」（7/10）" />
+    <ProofCaption x={958} w={842} state="彎曲" line1="θ = 125° ≤ 126°" line2="進入彎曲區，回到伸直區才算這一下（5/10）" />
   </Frame>
 );
 
@@ -1643,76 +1374,100 @@ const Prescription: Page = () => (
   </Frame>
 );
 
-const StarRow = ({ cond, stars }: { cond: string; stars: string }) => (
-  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: 62, borderBottom: `1px solid ${line}` }}>
-    <span style={{ fontFamily: mono, fontSize: 28 }}>{cond}</span>
-    <span style={{ fontSize: 34, color: amberFill, letterSpacing: '0.1em' }}>{stars}</span>
+const PartRow = ({ name, w, desc }: { name: string; w: string; desc: string }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 18, height: 74, borderBottom: `1px solid ${line}` }}>
+    <span style={{ width: 130, fontSize: 30, fontWeight: 700 }}>{name}</span>
+    <span style={{ width: 76, fontFamily: mono, fontSize: 24, fontWeight: 700, color: 'var(--osd-accent)' }}>{w}</span>
+    <span style={{ fontSize: 24, color: muted }}>{desc}</span>
   </div>
 );
 
-const Bar = ({ i, v, late }: { i: number; v: number; late: boolean }) => {
-  const x = 70 + i * 108;
-  const h = v * 55;
-  return (
-    <g>
-      <rect x={x} y={262 - h} width={72} height={h} rx={6} fill={late ? amberFill : '#0F766E'} />
-      <text x={x + 36} y={262 - h + 32} textAnchor="middle" fontSize={22} fontWeight={700} fontFamily={mono} fill="#fff">
-        {v.toFixed(1)}
-      </text>
-      <text x={x + 36} y={292} textAnchor="middle" fontSize={22} fontFamily={mono} fill={muted}>
-        {i + 1}
-      </text>
-    </g>
-  );
-};
+const QRow = ({ name, score, stars, hi = false }: { name: string; score: string; stars: string; hi?: boolean }) => (
+  <div
+    style={{
+      display: 'flex',
+      alignItems: 'center',
+      height: 66,
+      borderBottom: `1px solid ${line}`,
+      background: hi ? amberSoft : 'transparent',
+      padding: '0 12px',
+    }}
+  >
+    <span style={{ flex: 1, fontSize: 26, color: hi ? amber : 'var(--osd-text)', fontWeight: hi ? 700 : 400 }}>{name}</span>
+    <span style={{ width: 90, textAlign: 'right', fontFamily: mono, fontSize: 28, fontWeight: 700 }}>{score}</span>
+    <span style={{ width: 150, textAlign: 'right', fontSize: 30, color: amberFill, letterSpacing: '0.08em' }}>{stars}</span>
+  </div>
+);
 
-const QualityFatigue: Page = () => (
+const Quality: Page = () => (
   <Frame>
-    <Head eyebrow="03 從角度到計次" title="品質分數與疲勞偵測" />
+    <Head eyebrow="03 從角度到計次" title="品質分數：拆成四個看得懂的分項" />
     <Card style={{ position: 'absolute', left: PAD, top: 255, width: 820, height: 700, padding: '34px 44px' }}>
-      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 40, fontWeight: 700 }}>品質分數 Q</div>
-      <div style={{ fontFamily: mathFont, fontSize: 34, marginTop: 26, lineHeight: 1.5, whiteSpace: 'nowrap' }}>
-        <i>Q</i> = clamp( round( <i>N</i>
-        <sub>v</sub> / (<i>N</i>
-        <sub>v</sub> + <i>N</i>
-        <sub>i</sub>) × 100 ), 55, 100 )
-      </div>
-      <div style={{ fontSize: 24, color: muted, marginTop: 12 }}>
-        N<sub>v</sub> 有效次數 · N<sub>i</sub> 無效次數 · 下限 55 分
-      </div>
-      <div style={{ fontSize: 26, marginTop: 14, fontFamily: mono }}>
-        例：N<sub>v</sub> = 20、N<sub>i</sub> = 2 → 20 / 22 = 90.9 → Q = 91
-      </div>
-      <div style={{ marginTop: 30 }}>
-        <StarRow cond="Q ≥ 90" stars="★★★" />
-        <StarRow cond="75 ≤ Q < 90" stars="★★☆" />
-        <StarRow cond="Q < 75" stars="★☆☆" />
-      </div>
-      <p style={{ margin: '28px 0 0', fontSize: 27, lineHeight: 1.55 }}>分數、星等與次數一起上傳，醫師拿來當客觀指標。</p>
+      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 40, fontWeight: 700, marginBottom: 6 }}>每一下的四個分項</div>
+      <PartRow name="活動度" w="40%" desc="處方角度範圍涵蓋了多少（留 5° 誤差）" />
+      <PartRow name="節奏" w="20%" desc="單程 ≥ 1 秒滿分，≤ 0.3 秒 0 分" />
+      <PartRow name="平順度" w="20%" desc="速度曲線的 SPARC，≥ −1.5 滿分" />
+      <PartRow name="軀幹穩定" w="20%" desc="傾斜變化 ≤ 5° 滿分，≥ 20° 0 分 *" />
+      <div style={{ fontSize: 30, fontWeight: 700, marginTop: 26 }}>總分 ＝ 活動度比例 × 四項加權平均</div>
+      <p style={{ margin: '12px 0 0', fontSize: 24, lineHeight: 1.55, color: muted }}>
+        整場取量得清楚、做完的每一下平均，沒有保底分；★★★ ≥ 90、★★ ≥ 75。
+      </p>
+      <p style={{ margin: '10px 0 0', fontSize: 21, lineHeight: 1.5, color: muted }}>
+        * 只評膝屈伸、坐姿膝伸直、肩外展。各項門檻是工程預設值，還沒有臨床校正。
+      </p>
     </Card>
     <Card style={{ position: 'absolute', left: 980, top: 255, width: 820, height: 700, padding: '34px 44px' }}>
-      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 40, fontWeight: 700 }}>疲勞偵測</div>
-      <div style={{ fontSize: 24, color: muted, marginTop: 8 }}>每次有效動作之間的間隔（秒）</div>
-      <svg width={740} height={300} style={{ display: 'block', marginTop: 8 }}>
-        <line x1={50} y1={262} x2={730} y2={262} stroke={line} strokeWidth={2} />
-        <line x1={50} y1={66} x2={730} y2={66} stroke={amber} strokeWidth={3} strokeDasharray="10 8" />
-        <text x={50} y={52} fontSize={22} fill={amber} fontFamily={mono}>
-          前 3 次平均 × 1.7 = 3.6
-        </text>
-        <Bar i={0} v={2.1} late={false} />
-        <Bar i={1} v={2.0} late={false} />
-        <Bar i={2} v={2.2} late={false} />
-        <Bar i={3} v={3.3} late />
-        <Bar i={4} v={3.8} late />
-        <Bar i={5} v={4.0} late />
-      </svg>
-      <p style={{ margin: '14px 0 0', fontSize: 27, lineHeight: 1.55 }}>
-        後 3 次平均 3.7 秒 &gt; 3.6 → 語音詢問：
-        <br />
-        <b style={{ color: amber }}>「動作變慢了，需要休息一下嗎？」</b>
+      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 40, fontWeight: 700 }}>分數會反映動作做得好不好</div>
+      <div style={{ fontSize: 22, color: muted, marginTop: 6, marginBottom: 8 }}>合成資料，膝關節每種做 6 下</div>
+      <QRow name="標準：單程 1.5 秒、做滿" score="100" stars="★★★" />
+      <QRow name="單程 0.4 秒，用甩的" score="76" stars="★★☆" />
+      <QRow name="只彎到 112°，剛好算一下" score="78" stars="★★☆" />
+      <QRow name="中途停一次" score="85" stars="★★☆" />
+      <QRow name="又快又淺" score="61" stars="★☆☆" />
+      <QRow hi name="改版前：以上一律" score="100" stars="★★★" />
+      <p style={{ margin: '18px 0 0', fontSize: 23, lineHeight: 1.55, color: muted }}>
+        疲勞偵測照舊：後 3 下的間隔超過前 3 下的 1.7 倍，就用語音問要不要休息。
       </p>
-      <p style={{ margin: '10px 0 0', fontSize: 24, color: muted }}>每組最多提醒一次，不會一直打斷。</p>
     </Card>
+  </Frame>
+);
+
+const VsRow = ({ label, old, now, head = false }: { label: string; old: string; now: string; head?: boolean }) => (
+  <div
+    style={{
+      display: 'flex',
+      alignItems: 'center',
+      height: head ? 60 : 84,
+      borderBottom: head ? '2px solid var(--osd-text)' : `1px solid ${line}`,
+      fontSize: head ? 24 : 30,
+      color: head ? muted : 'var(--osd-text)',
+      fontWeight: head ? 600 : 400,
+    }}
+  >
+    <span style={{ width: 860 }}>{label}</span>
+    <span style={{ width: 400, textAlign: 'center', color: head ? muted : amber, fontWeight: head ? 600 : 700 }}>{old}</span>
+    <span style={{ width: 420, textAlign: 'center', color: head ? muted : tealDeep, fontWeight: head ? 600 : 700 }}>{now}</span>
+  </div>
+);
+
+const MotionEval: Page = () => (
+  <Frame>
+    <Head eyebrow="03 從角度到計次" title="驗證：合成資料上的新舊版對照" />
+    <div style={{ position: 'absolute', left: PAD, right: PAD, top: 255 }}>
+      <VsRow head label="情境" old="改版前" now="改版後" />
+      <VsRow label="計次完全數對（300 場隨機訓練）" old="43 場（14.3%）" now="297 場（99.0%）" />
+      <VsRow label="每場平均數錯" old="5.25 下" now="0.01 下" />
+      <VsRow label="站著不動、每秒約一次突波（60 秒）" old="誤算 29 下" now="0 下" />
+      <VsRow label="停在中間地帶、雜訊 σ 6°（60 秒）" old="誤算 13 下" now="0 下" />
+      <VsRow label="未達幅度的嘗試（實際 586 次）" old="沒有紀錄" now="記到 587 次" />
+      <VsRow label="甩的、淺的、中途停頓的動作" old="一律 100 分" now="61–91 分" />
+    </div>
+    <p style={{ position: 'absolute', left: PAD, right: PAD, top: 860, margin: 0, fontSize: 24, lineHeight: 1.55, color: muted }}>
+      合成資料，雜訊大小是假設的：驗證的是演算法的行為，不是真人身上的準確度。最彎角度誤差平均 1.2°（95% ≤ 2.2°）；30 fps 下計次延遲平均 102 ms。
+    </p>
+    <p style={{ position: 'absolute', left: PAD, top: 944, margin: 0, fontFamily: mono, fontSize: 20, color: muted }}>
+      npm run eval:motion · npm run test:motion（12 項全數通過）
+    </p>
   </Frame>
 );
 
@@ -2013,7 +1768,7 @@ const FlowDaily: Page = () => (
     <Lanes />
     <LaneBox lane={0} col={0} n="1" title="開立處方" sub={"動作、組數\n與角度門檻"} />
     <LaneBox lane={1} col={1} n="2" title="選今天的關卡" sub={"看示範\n舉手 1.5 秒開始"} />
-    <LaneBox lane={1} col={2} n="3" title="鏡頭計次" sub={"判定有效／無效\n國台語報數"} />
+    <LaneBox lane={1} col={2} n="3" title="鏡頭計次" sub={"判定到位／幅度不足\n國台語報數"} />
     <LaneBox lane={1} col={3} n="4" title="結算、回報疼痛" sub={"分數、星等\n疼痛 0–10"} />
     <LaneBox lane={0} col={4} n="5" title="收到自動通知" sub={"疼痛 ≥7、多日未練\n服藥 <70%"} />
     <LaneBox lane={2} col={4} n="5" title="看進度與趨勢" sub={"完成率、疼痛\n部位雷達圖"} />
@@ -2269,7 +2024,7 @@ const ErCare: Page = () => (
       fields={[
         { k: 'patientId', v: '病患', key: 'FK' },
         { k: 'exerciseId', v: '哪個動作', key: 'FK' },
-        { k: 'validReps・invalidReps', v: '有效／無效' },
+        { k: 'validReps・invalidReps', v: '有效／幅度不足' },
         { k: 'quality・stars', v: '品質、星等' },
         { k: 'painLevel', v: '疼痛 0–10' },
         { k: 'metrics', v: '各分項分數' },
@@ -2645,7 +2400,7 @@ const Accuracy: Page = () => (
       <p style={{ margin: '16px 0 0', fontSize: 26, color: muted, lineHeight: 1.6 }}>
         落在臨床關節活動度的判讀範圍內，與 Stenum et al.（2021）以 2D 影像做步態分析的結論一致。
       </p>
-      <p style={{ margin: '24px 0 0', fontSize: 24, color: amber, lineHeight: 1.6 }}>樣本 5 人 × 3 動作，尚未做臨床驗證。</p>
+      <p style={{ margin: '24px 0 0', fontSize: 24, color: amber, lineHeight: 1.6 }}>改用 3D 之前的 2D 實測；<br />樣本 5 人 × 3 動作，尚未做臨床驗證。</p>
     </div>
   </Frame>
 );
@@ -2900,68 +2655,6 @@ const Advantages: Page = () => (
   </Frame>
 );
 
-const ListCard = ({ x, title, color, children }: { x: number; title: string; color: string; children: ReactNode }) => (
-  <Card style={{ position: 'absolute', left: x, top: 262, width: 820, height: 690, padding: '34px 44px', borderTop: `10px solid ${color}` }}>
-    <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 44, fontWeight: 700, color }}>{title}</div>
-    <ul style={{ listStyleType: 'disc', margin: '30px 0 0', paddingLeft: 36, fontSize: 31, lineHeight: 1.55 }}>{children}</ul>
-  </Card>
-);
-
-const Item = ({ children }: { children: ReactNode }) => <li style={{ marginBottom: 30, paddingLeft: 6 }}>{children}</li>;
-
-const Limits: Page = () => (
-  <Frame>
-    <Head eyebrow="06 市場與結論" title="限制與下一步" />
-    <ListCard x={PAD} title="限制" color={amber}>
-      <Item>單鏡頭只有 2D，旋轉與前後方向的動作難判斷</Item>
-      <Item>準確度受光線、遮蔽、衣著與鏡頭角度影響</Item>
-      <Item>準確度實驗 5 人、3 個動作，尚未臨床驗證</Item>
-      <Item>小伴的衛教未經醫療審閱；生成需要 WebGPU</Item>
-      <Item>不是醫療器材，不取代專業評估</Item>
-    </ListCard>
-    <ListCard x={980} title="下一步" color="#0F766E">
-      <Item>依完成率與無效次數比例，自動建議醫師調整難度</Item>
-      <Item>衛教請治療師審閱，用真實對話擴充評測</Item>
-      <Item>加入客語、語速調整與 Android 版</Item>
-      <Item>擴充動作庫，嘗試多視角或 3D 姿態估測</Item>
-      <Item>與醫療院所合作做臨床試驗</Item>
-    </ListCard>
-  </Frame>
-);
-
-const Takeaway = ({ y, k, text }: { y: number; k: string; text: string }) => (
-  <div style={{ position: 'absolute', left: PAD, right: PAD, top: y, height: 140, display: 'flex', alignItems: 'center', gap: 56, borderBottom: `1px solid ${line}` }}>
-    <span style={{ width: 260, fontFamily: 'var(--osd-font-display)', fontSize: 64, fontWeight: 700, color: 'var(--osd-accent)' }}>{k}</span>
-    <span style={{ flex: 1, fontSize: 34, lineHeight: 1.5 }}>{text}</span>
-  </div>
-);
-
-const Conclusion: Page = () => (
-  <Frame>
-    <Head eyebrow="06 市場與結論" title="結論" />
-    <Takeaway y={262} k="邊緣端" text="BlazePose 33 點在裝置上即時推論，影像不上傳，隱私從架構上保證。" />
-    <Takeaway y={412} k="可量化" text="角度 → 狀態機 → 有效次數與品質分數，門檻是醫師可以設定的處方參數。" />
-    <Takeaway y={562} k="有邊界" text="小伴先檢索再回答並附出處；問到別人的資料就拒絕，評測 0 答錯。" />
-    <Takeaway y={712} k="可落地" text="三端同步、角色權限、離線補傳都完成，中階裝置就跑得動。" />
-    <p
-      style={{
-        position: 'absolute',
-        left: PAD,
-        right: PAD,
-        top: 890,
-        margin: 0,
-        fontFamily: 'var(--osd-font-display)',
-        fontSize: 40,
-        fontWeight: 700,
-        color: amber,
-        lineHeight: 1.5,
-      }}
-    >
-      讓在家復健的長輩，身邊多一個看得懂動作、也聽得懂台語的夥伴。
-    </p>
-  </Frame>
-);
-
 const Thanks: Page = () => (
   <div style={{ ...fill, position: 'relative', background: 'var(--osd-bg)', color: 'var(--osd-text)' }}>
     <div style={{ position: 'absolute', right: -140, top: -60, width: 920, height: 920, borderRadius: '50%', background: tealSoft }} />
@@ -2984,6 +2677,267 @@ const Thanks: Page = () => (
   </div>
 );
 
+/* ================= 附錄：備用頁（放在謝謝聆聽之後，被問到細節時再翻） ================= */
+
+const Cm = ({ children }: { children: ReactNode }) => <span style={{ color: '#8FB8AC' }}>{children}</span>;
+
+const Kw = ({ children }: { children: ReactNode }) => <span style={{ color: '#F0B46A' }}>{children}</span>;
+
+const Ln = ({ children }: { children?: ReactNode }) => <div style={{ whiteSpace: 'pre', minHeight: '1em' }}>{children}</div>;
+
+const SideNote = ({ n, title, body }: { n: string; title: string; body: string }) => (
+  <div style={{ display: 'flex', gap: 20, marginBottom: 40 }}>
+    <NumDot n={n} size={44} bg={amberFill} />
+    <div>
+      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700, lineHeight: 1.3 }}>{title}</div>
+      <p style={{ margin: '10px 0 0', fontSize: 26, lineHeight: 1.55, color: muted }}>{body}</p>
+    </div>
+  </div>
+);
+
+const FlowCard = ({
+  x,
+  y,
+  w,
+  h,
+  title,
+  body,
+  tone = 'plain',
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  title: string;
+  body: string;
+  tone?: 'plain' | 'ask' | 'good' | 'warn';
+}) => {
+  const border = tone === 'ask' ? amberFill : tone === 'good' ? 'var(--osd-accent)' : tone === 'warn' ? amberFill : line;
+  const bg = tone === 'good' ? tealSoft : tone === 'warn' ? amberSoft : card;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        width: w,
+        height: h,
+        boxSizing: 'border-box',
+        background: bg,
+        border: `3px solid ${border}`,
+        borderRadius: 'var(--osd-radius)',
+        padding: '26px 30px',
+      }}
+    >
+      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700, lineHeight: 1.3 }}>{title}</div>
+      <p style={{ margin: '12px 0 0', fontSize: 26, lineHeight: 1.5, color: muted }}>{body}</p>
+    </div>
+  );
+};
+
+const Formula = ({ children }: { children: ReactNode }) => (
+  <div style={{ fontFamily: mono, fontSize: 25, lineHeight: 1.7, color: 'var(--osd-text)' }}>{children}</div>
+);
+
+const StageCard = ({ x, n, title, children }: { x: number; n: string; title: string; children: ReactNode }) => (
+  <Card style={{ position: 'absolute', left: x, top: 255, width: 520, height: 390, padding: '30px 34px' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 18 }}>
+      <NumDot n={n} size={44} />
+      <span style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700 }}>{title}</span>
+    </div>
+    {children}
+  </Card>
+);
+
+const InferenceLoop: Page = () => (
+  <Frame>
+    <Head eyebrow="02 邊緣端骨架感知" title="推論迴圈：寧可丟幀，也不排隊" />
+    <div
+      style={{
+        position: 'absolute',
+        left: PAD,
+        top: 250,
+        width: 1060,
+        height: 720,
+        boxSizing: 'border-box',
+        background: codeBg,
+        borderRadius: 'var(--osd-radius)',
+        padding: '22px 36px',
+        color: codeText,
+        fontFamily: mono,
+        fontSize: 24,
+        lineHeight: 1.55,
+      }}
+    >
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--osd-font-body)', fontSize: 20, color: tealMid, marginBottom: 12 }}>
+        <span>● ● ●</span>
+        <span>hooks/usePoseDetection.ts（節錄、簡化）</span>
+      </div>
+      <Ln>
+        <Kw>const</Kw> loop = () =&gt; {'{'}
+      </Ln>
+      <Ln>
+        {'  '}<Kw>if</Kw> (!running) <Kw>return</Kw>;
+      </Ln>
+      <Ln>{'  requestAnimationFrame(loop);'}</Ln>
+      <Ln>
+        {'  '}<Cm>// 上一幀還在推論：直接跳過這一幀</Cm>
+      </Ln>
+      <Ln>
+        {'  '}<Kw>if</Kw> (busy || !detector) <Kw>return</Kw>;
+      </Ln>
+      <Ln>{'  busy = true;'}</Ln>
+      <Ln>{'  detector'}</Ln>
+      <Ln>{'    .estimatePoses(video, { flipHorizontal: false, maxPoses: 1 })'}</Ln>
+      <Ln>{'    .then((poses) => {'}</Ln>
+      <Ln>
+        {'      onPose(poses[0]?.keypoints ?? []); '}<Cm>// 角度、計次、舉手</Cm>
+      </Ln>
+      <Ln>
+        {'      errors = 0; frames++;              '}<Cm>// 每秒結算 FPS</Cm>
+      </Ln>
+      <Ln>{'    })'}</Ln>
+      <Ln>{'    .catch(() => {'}</Ln>
+      <Ln>
+        {'      '}<Kw>if</Kw> (++errors &gt;= 30) showRetry(); <Cm>// 連續失敗才報錯</Cm>
+      </Ln>
+      <Ln>{'    })'}</Ln>
+      <Ln>{'    .finally(() => { busy = false; });'}</Ln>
+      <Ln>{'};'}</Ln>
+    </div>
+    <div style={{ position: 'absolute', left: 1240, right: PAD, top: 262 }}>
+      <Steps>
+        <Step>
+          <SideNote n="1" title="丟幀，不排隊" body="推論比畫面慢時，請求不會越堆越多；使用者看到的骨架永遠是最新一幀。" />
+        </Step>
+        <Step>
+          <SideNote n="2" title="只追一個人、模型端不鏡像" body="maxPoses: 1；flipHorizontal: false，鏡像交給畫面處理。" />
+        </Step>
+        <Step>
+          <SideNote n="3" title="偶發失敗不中斷" body="單幀失敗直接略過，連續 30 次才進錯誤畫面，讓使用者重試。" />
+        </Step>
+      </Steps>
+    </div>
+  </Frame>
+);
+
+const HealthCheck: Page = () => (
+  <Frame>
+    <Head eyebrow="02 邊緣端骨架感知" title="健康檢查：分清楚「模型壞了」和「人走開了」" />
+    <FlowCard x={120} y={270} w={480} h={180} title="BlazePose 持續推論" body="每幀計算可見點（score ≥ 0.25）" />
+    <Steps>
+      <Step>
+        <ArrowH x={604} y={360} w={72} />
+        <FlowCard x={680} y={270} w={480} h={180} tone="ask" title="可見點 < 5，連續 90 幀？" body="約 3 秒幾乎看不到人" />
+      </Step>
+      <Step>
+        <ArrowH x={1164} y={360} w={72} />
+        <FlowCard x={1240} y={270} w={560} h={180} title="臨時建立 MoveNet" body="拿同一幀再推論一次" />
+      </Step>
+      <Step>
+        <svg style={{ position: 'absolute', left: 0, top: 0 }} width={1920} height={1080}>
+          <path d="M1520 452 V530 H960 V592" fill="none" stroke="#0F766E" strokeWidth={4} />
+          <path d="M1520 530 H1560 V592" fill="none" stroke={amberFill} strokeWidth={4} />
+          <polygon points="950,588 960,606 970,588" fill="#0F766E" />
+          <polygon points="1550,588 1560,606 1570,588" fill={amberFill} />
+        </svg>
+        <FlowCard
+          x={680}
+          y={610}
+          w={560}
+          h={250}
+          tone="good"
+          title="MoveNet 看到 ≥ 5 點"
+          body="是 BlazePose 的問題：切換到 MoveNet、釋放 BlazePose、提示使用者。"
+        />
+        <FlowCard
+          x={1280}
+          y={610}
+          w={520}
+          h={250}
+          tone="warn"
+          title="MoveNet 也看不到"
+          body="是人不在畫面：釋放 MoveNet，繼續用 BlazePose 等人回來。"
+        />
+      </Step>
+      <Step>
+        <div style={{ position: 'absolute', left: 120, top: 610, width: 500 }}>
+          <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700, color: amber }}>
+            為什麼不一看到沒點就切？
+          </div>
+          <p style={{ margin: '14px 0 0', fontSize: 28, lineHeight: 1.6 }}>
+            畫面沒有點，可能是模型壞了，也可能只是使用者走去拿椅子。先問第二個模型，再決定。
+          </p>
+        </div>
+      </Step>
+    </Steps>
+  </Frame>
+);
+
+const Coordinates: Page = () => (
+  <Frame>
+    <Head eyebrow="02 邊緣端骨架感知" title="座標對齊：鏡像只做一次" />
+    <StageCard x={120} n="1" title="模型輸出">
+      <svg width={452} height={170} style={{ display: 'block' }}>
+        <rect x={60} y={8} width={270} height={152} rx={8} fill={tealSoft} stroke={tealMid} strokeWidth={3} />
+        <circle cx={200} cy={70} r={11} fill={amberFill} />
+        <text x={218} y={62} fontSize={22} fontFamily={mono} fill={amber}>
+          (x, y)
+        </text>
+        <text x={68} y={150} fontSize={20} fontFamily={mono} fill={muted}>
+          vw × vh
+        </text>
+      </svg>
+      <p style={{ margin: '14px 0 0', fontSize: 26, lineHeight: 1.5 }}>原始影片座標，模型端不翻轉。</p>
+    </StageCard>
+    <ArrowH x={644} y={450} w={52} />
+    <StageCard x={700} n="2" title="cover 縮放、置中">
+      <Formula>
+        s&nbsp; = max(cw/vw, ch/vh)
+        <br />
+        ox = (cw − vw·s) / 2
+        <br />
+        oy = (ch − vh·s) / 2
+      </Formula>
+      <p style={{ margin: '14px 0 0', fontSize: 24, lineHeight: 1.5, color: muted }}>影片用 object-fit: cover 填滿畫面，比例取大的那邊。</p>
+    </StageCard>
+    <ArrowH x={1224} y={450} w={52} />
+    <StageCard x={1280} n="3" title="畫骨架時才鏡像">
+      <Formula>
+        x′ = cw − (ox + x·s)
+        <br />
+        y′ = oy + y·s
+      </Formula>
+      <p style={{ margin: '14px 0 0', fontSize: 24, lineHeight: 1.5, color: muted }}>
+        影片本身用 CSS 鏡像；骨架在畫布上用 cw − x 鏡像，兩者各一次、剛好對齊。
+      </p>
+    </StageCard>
+    <Card
+      style={{
+        position: 'absolute',
+        left: 120,
+        top: 690,
+        width: 1060,
+        height: 250,
+        background: amberSoft,
+        border: `2px solid ${amberFill}`,
+        padding: '28px 40px',
+      }}
+    >
+      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700, color: amber }}>踩過的坑</div>
+      <p style={{ margin: '12px 0 0', fontSize: 27, lineHeight: 1.55 }}>
+        早期版本模型設 flipHorizontal: true，影片又用 CSS 鏡像，座標被翻了兩次，骨架左右錯開。後來規定：模型只吃原始影像，鏡像只在畫面做一次。
+      </p>
+    </Card>
+    <Card style={{ position: 'absolute', left: 1220, top: 690, width: 580, height: 250, padding: '28px 36px' }}>
+      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700 }}>Retina 畫布</div>
+      <p style={{ margin: '12px 0 0', fontSize: 27, lineHeight: 1.55 }}>
+        canvas 尺寸乘上 devicePixelRatio，再用 setTransform 縮回 CSS 座標，線條才不會糊。
+      </p>
+    </Card>
+  </Frame>
+);
+
 export const meta: SlideMeta = {
   title: '基於 TensorFlow 邊緣端點之即時骨架動態感知系統',
   createdAt: '2026-12-05T03:33:34Z',
@@ -2991,7 +2945,6 @@ export const meta: SlideMeta = {
 
 export default [
   Cover,
-  FirstLook,
   Agenda,
   Background,
   Barriers,
@@ -3001,18 +2954,16 @@ export default [
   Architecture,
   Models,
   Keypoints,
-  InferenceLoop,
-  HealthCheck,
-  Coordinates,
   Latency,
   Sec03,
   JointAngle,
-  Occlusion,
+  AngleSignal,
   HandRaise,
-  RepFsm,
+  RepSegment,
   LiveProof,
   Prescription,
-  QualityFatigue,
+  Quality,
+  MotionEval,
   Accuracy,
   Sec04,
   FlowDaily,
@@ -3030,21 +2981,18 @@ export default [
   MarketDemand,
   Competitors,
   Advantages,
-  Limits,
-  Conclusion,
   Thanks,
+  InferenceLoop,
+  HealthCheck,
+  Coordinates,
 ] satisfies Page[];
 
 export const notes: (string | undefined)[] = [
   `各位老師、同學好，我們是林峰正老師指導的專題小組。
 我們的題目是「基於 TensorFlow 邊緣端點之即時骨架動態感知系統」，做出來的 App 叫「倍伴練」。
 一句話講完：讓病患在家用一台 iPad 做復健，鏡頭看得懂動作有沒有做到位，而且影像完全不離開這台 iPad。（約 25 秒）`,
-  `先看這張實機截圖，這是在 iPad 上做「半蹲起」的畫面。
-左上角寫著 BlazePose 33 點、目前看得到 26 點、38 FPS；身上的綠線和黃線是骨架，黃色那段是這個動作要看的腿。
-右邊是左膝的即時角度 125 度，目標區間 110 到 165 度，下面的 5/10 是系統自己數的次數。
-這些全部是 iPad 自己算的，沒有任何一幀影像上傳。接下來大約半小時，就是在拆解這個畫面背後怎麼做到的。（約 45 秒）`,
-  `今天分六段。先講我們想解決什麼問題。第二、三段是技術核心：模型怎麼在裝置上跑、跑得夠不夠快；骨架怎麼變成角度、再變成有效次數，角度又量得準不準。
-第四段看醫師、病患、家屬三端實際怎麼用，還有資料庫怎麼設計；第五段講 AI 助手「小伴」怎麼回答，又怎麼守住知識和權限的邊界；最後放到市場上比一比，再講限制和結論。（約 30 秒）`,
+  `今天分六段。先講我們想解決什麼問題。第二、三段是技術核心：模型怎麼在裝置上跑、跑得夠不夠快；骨架怎麼變成乾淨的角度訊號，再變成計次和品質分數，又怎麼驗證。
+第四段看醫師、病患、家屬三端實際怎麼用，還有資料庫怎麼設計；第五段講 AI 助手「小伴」怎麼回答，又怎麼守住知識和權限的邊界；最後放到市場上比一比，收在我們的優勢。（約 30 秒）`,
   `台灣 2025 年已經進入超高齡社會，國發會推估到 2070 年，高齡人口會占 46.5%；65 歲以上的肌少症盛行率也有 6.7% 到 10%。
 這些人很多需要長期復健，但物理治療師不可能每天到家裡看。病患一個人在家做，最常見的問題是代償：膝蓋彎不下去，就用腰去湊，看起來有做，其實練錯地方。文獻指出代償會讓有效作功下降三到四成。
 所以居家復健真正缺的，是一個在旁邊看、即時告訴你做對沒有的人。（約 45 秒）`,
@@ -3059,61 +3007,56 @@ export const notes: (string | undefined)[] = [
 範圍上，我們挑了膝屈伸、坐到站、半蹲、橋式、肩外展這類大關節動作，單一鏡頭在平面上就判斷得出來；系統定位是居家輔助和遠端追蹤，不取代醫師診斷。（約 45 秒）`,
   `接下來進入技術核心。這一段要回答的問題是：影像不出裝置，要怎麼做到即時，而且穩？（約 10 秒）`,
   `這是整個系統的資料架構。左邊是 iPad，右邊是 Firebase。
-鏡頭影像進來之後，TensorFlow.js 載入本機的 BlazePose 模型抓 33 個關鍵點，算關節角度，判斷有效次數和品質，結果先放進本機佇列。
-中間這條線是唯一往外走的資料，就是右邊這段 JSON：動作、星等、品質分數、有效和無效次數、時間、疼痛分數。沒有影像，也沒有關鍵點座標。
-反方向，醫師改了處方，會從 Firestore 即時同步回病患的 iPad。（約 45 秒）`,
+鏡頭影像進來之後，TensorFlow.js 在本機跑 BlazePose，每一幀輸出 33 個關鍵點，還有一組以髖部為原點、單位是公尺的 3D 座標。接著算出關節角度、把雜訊濾乾淨，再交給計次和品質評分，結果先放進本機佇列。
+中間這條線是唯一往外走的資料，就是右邊這段 JSON：動作、星等、品質分數、有效次數和幅度不足的次數，還有各分項分數、時間、疼痛分數。沒有影像，也沒有關鍵點座標。
+反方向，醫師改了處方，會從 Firestore 即時同步回病患的 iPad。（約 50 秒）`,
   `模型的部分，我們用 TensorFlow.js 的 pose-detection 套件，裡面包了兩個模型。
-主模型是 BlazePose Full，33 個點，連手指、腳跟、腳尖都有，跑在 MediaPipe 的 WebAssembly runtime 上。模型檔我們直接打包在 App 裡，從本機載入，不需要連網下載。
-備援是 MoveNet SinglePose Lightning，只有 17 點，但很輕，跑在 TensorFlow.js 的 WebGL 後端，WebGL 不能用時再退到 CPU。
-為什麼要兩個？因為我們在 iPad 實機上遇過 BlazePose 初始化成功、卻一直回傳空結果的情況，後面會講怎麼處理。（約 45 秒）`,
+主模型是 BlazePose Full，33 個點，連手指、腳跟、腳尖都有，跑在 MediaPipe 的 WebAssembly runtime 上。除了畫面上的座標，它還輸出一組 3D 世界座標，以髖部中心為原點、單位是公尺，後面算角度就靠它。模型檔打包在 App 裡從本機載入，而且進到訓練畫面才載入，不拖慢其他頁面。
+備援是 MoveNet SinglePose Lightning，只有 17 點、也沒有 3D 座標，但很輕，跑在 WebGL 上，不能用時再退到 CPU。
+為什麼要兩個？我們在 iPad 實機上遇過 BlazePose 初始化成功、卻一直回傳空結果。所以連續 90 幀幾乎沒有點時，系統先請 MoveNet 看同一幀，它看得到人才切過去；切到 MoveNet 之後，角度自動改用 2D 算。（約 60 秒）`,
   `這是 BlazePose 的 33 個點。0 到 10 是臉，11 到 22 是肩膀、手肘、手腕和手指，23 到 32 是骨盆、膝蓋、腳踝和腳掌。
 復健計算其實只用到其中幾組。像膝蓋角度，就是左邊 23、25、27，也就是髖、膝、踝三個點；髖關節用肩、髖、膝；肩關節用髖、肩、肘。
-畫面上那 33 個點都會畫出來給使用者看，但判斷動作只看該動作需要的那三個點。（約 35 秒）`,
-  `這是推論迴圈的核心程式。我們用 requestAnimationFrame 每一幀叫一次，但關鍵是這個 busy 旗標：上一幀的推論還沒回來，這一幀就直接跳過。
-如果不這樣做，推論比畫面慢的時候，請求會一直排隊，骨架就會越來越落後。丟幀的話，使用者看到的永遠是最新的一幀。
-另外幾個細節：maxPoses 設 1，只追蹤一個人；flipHorizontal 設 false，鏡像留給畫面處理；每秒算一次 FPS 顯示在畫面上；偶爾一兩幀失敗不會中斷，連續 30 次失敗才進錯誤畫面讓使用者重試。（約 50 秒）`,
-  `剛才說 BlazePose 偶爾會初始化成功、卻一直回傳空陣列。難的地方是：畫面上沒有點，可能是模型壞了，也可能只是使用者走去拿椅子。
-所以我們不是一看到沒點就切換。條件是連續 90 幀、可見點少於 5 個，大約三秒，才臨時建一個 MoveNet，拿同一幀來看。
-如果 MoveNet 看得到 5 個點以上，代表人在、是 BlazePose 出問題，就切過去並釋放 BlazePose；如果 MoveNet 也看不到，代表人真的不在，就把 MoveNet 釋放掉，繼續用 BlazePose 等人回來。（約 50 秒）`,
-  `這頁講一個很容易踩的坑。前鏡頭的畫面要鏡像，不然使用者舉右手、畫面裡是左手，長輩會很混亂。
-我們一開始讓模型也做 flipHorizontal，結果影片鏡像一次、座標又鏡像一次，骨架整個左右錯開。
-後來規則定成：模型永遠吃原始影像、輸出原始座標，鏡像只在畫骨架的時候做一次。影片用 object-fit cover 填滿畫面，所以縮放比例取寬高比較大的那個，再加上置中偏移，最後 x 用畫布寬度減掉，就是鏡像。
-另外 iPad 是 Retina 螢幕，canvas 會依 devicePixelRatio 放大，線條才不會糊。（約 50 秒）`,
+畫面上那 33 個點都會畫出來給使用者看，但判斷動作只看該動作需要的那三個點；評軀幹穩定度時，另外看兩肩中點和兩髖中點連成的軀幹線。（約 40 秒）`,
   `這一段開頭問的是：影像不出裝置，做不做得到即時？直接看數字。
 效能測試我們刻意不用 iPad，而是用一支 Snapdragon 695、4GB RAM 的中階手機，看入門裝置撐不撐得住。
 單幀骨架推論 18 到 25 毫秒，畫面維持 30 FPS 以上。從做錯動作到語音提示，端對端延遲低於 0.5 秒；雲端分析通常要超過 1 秒。
-CPU 平均 15% 到 25%，連續訓練 30 分鐘大約耗電 10%，不會過熱閃退。iPad 上更寬裕，前面的實機截圖都在 37、38 FPS。（約 45 秒）`,
+CPU 平均 15% 到 25%，連續訓練 30 分鐘大約耗電 10%，不會過熱閃退。iPad 上更寬裕，等一下的實機截圖，左上角都是 37、38 FPS。（約 45 秒）`,
   `裝置上跑得夠快了，下一個問題是：33 個點，怎麼變成一次「有效」的動作？（約 10 秒）`,
-  `關節角度用三個點算。A 是近端、B 是樞軸、C 是遠端，例如膝蓋就是髖、膝、踝。以 B 為頂點取兩個向量 BA 和 BC，它們的夾角就是關節角度。
-課本上的寫法是上面這條 arccos，點積除以兩個長度。我們程式裡用的是下面的 atan2 版本：外積的絕對值當 y、點積當 x。兩者數學上等價，但腿快伸直、角度接近 180 度時，cos 值非常接近 -1，arccos 在那裡很敏感，一點誤差就會放大；atan2 沒有這個問題，也不用另外把值夾在 -1 到 1 之間。
-算出來是 0 到 180 度，四捨五入到整數度再交給狀態機。（約 50 秒）`,
-  `實際在家裡用，一定會有遮蔽：側身時另一隻腳被擋住、衣服太寬、光線不夠。我們分四層處理。
-第一，偵測器開啟 enableSmoothing，用模型內建的時間平滑把逐幀抖動壓下來。第二，信心值低於 0.15 的點不拿來算角度。
-第三，左右擇優：同一個關節左右各有一組三點，我們把三點的信心值加總，先用比較清楚的那一側；那側有點看不到，就換另一側。
-第四，兩側都算不出來時回傳 null，狀態機原地不動，只提示「偵測不到關節，請調整站位」。寧可這一幀不判斷，也不要拿錯的角度去計次。（約 50 秒）`,
+  `關節角度用三個點算。A 是近端、B 是頂點、C 是遠端，例如膝蓋就是髖、膝、踝。以 B 為頂點取兩個向量 u 和 v，夾角就是關節角度。程式用 atan2，外積長度當 y、內積當 x，角度接近 0 或 180 度時比 arccos 穩。
+這次改版最大的變化，是座標從畫面上的 2D 改成 BlazePose 的 3D 世界座標。看下面這張表：坐姿膝伸直是前後方向的動作，人如果正面對鏡頭，2D 畫面幾乎看不到小腿往前抬，誤差高達 43.5 度，根本數不到；斜 30 度也還有 11 度。換成 3D，三個視角的誤差都在 1.6 度以內。
+要老實說，這張表是合成資料，3D 那一列假設深度誤差只有正負 1 公分；真機的深度到底多準還沒量，所以 App 留了一個開關，可以切回 2D。（約 65 秒）`,
+  `算出來的角度還不能直接用，家裡的鏡頭一定有雜訊和遮蔽。我們分四層處理。
+第一，三個點裡只要有一個可見度低於 0.15，這一格就不算；低於 0.5 的標成「量得不可靠」，評分時會參考。
+第二，三點中位數：某一格關鍵點突然飛掉，會直接被前後兩格的值換掉，代價只是延遲一格。
+第三，One-Euro 濾波。一般的低通濾波只能二選一：壓得穩就會拖，跟得快就會抖。One-Euro 讓截止頻率隨速度升高，站著不動時壓抖動，動起來就放寬；合成資料上的延遲大約 70 到 170 毫秒。
+第四，選邊。舊版看哪一側比較清楚，但單側動作要追的是在動的那隻腳。現在是另一側兩秒內擺動超過 15 度、目前這側幾乎沒動，才換邊；換邊時計次也重新同步，不會把跳動算成一下。（約 70 秒）`,
   `訓練怎麼開始？長輩站到鏡頭前之後，要再走回來按螢幕很不方便，按完再走回去，這段過程還可能被誤算成動作。
 所以我們用舉手開始。判斷很簡單：手腕比肩膀高 30 像素以上，手腕也沒有比手肘低超過 20 像素，代表手臂是舉起來的，就算舉手。同一隻手持續累計時間，達到 1.5 秒就自動開始；中間放下或換手，計時歸零。
 畫面上會有一條進度條，讓使用者知道還要撐多久。（約 35 秒）`,
-  `這是計次的核心，一個狀態機。每個動作有兩個門檻：彎曲角度和伸直角度，再加一個容許誤差。
-角度小於等於彎曲角度加誤差，算「彎到位」；大於等於伸直角度減誤差，算「伸直」。以半蹲起為例，就是 126 度以內和 149 度以上。
-流程是：從伸直開始往下彎，低於 140 度進入「彎曲中」；彎到 126 度以內進入「彎到位」；接著伸直回來的那一刻，判定一次有效，語音報數。
-如果只蹲一半就站回來，也就是進了「彎曲中」卻沒彎到位，這一下記成一次無效，語音提醒「幅度不足」。140 度是從伸直門檻往下、兩個門檻差距的四成，站著時骨架的小抖動不會被當成一次動作。半套的動作不算次數，但會被記下來，這是我們跟一般健身 App 只數次數最大的不同。（約 55 秒）`,
-  `回到實機畫面驗證一下。半蹲起的設定是彎曲 110 度、伸直 165 度、容許誤差 16 度，所以彎到 126 度以內算到位，回到 149 度以上算伸直。
-右邊這張，左膝 125 度，剛好進入彎曲區，左下角提示「保持彎曲，準備伸直」。左邊這張站直到 180 度，判定伸直，而且前面有彎到位，所以跳出「標準動作！+1 次」。
-左邊這張上方還有一個橘色提示「動作變慢了，需要休息一下嗎？」，這是疲勞偵測，等一下會講。（約 45 秒）`,
+  `接著是計次。角度軸切成三區：彎曲區、中間地帶、伸直區。以半蹲起為例，彎曲 110 度、伸直 165 度、容許 16 度，所以 126 度以內是彎曲區，149 度以上是伸直區。規則很單純：到過彎曲區，再進入伸直區的那一刻，算一下。
+難的是雜訊，所以加了三道防線。第一是遲滯：進彎曲區要到 126 度，離開卻要超過 130 度，角度剛好卡在門檻上抖，不會被當成來回。第二是確認：連續兩格都在新區域才算換區，單一格的突波不算。第三是最短間隔，兩次計次至少隔 600 毫秒。
+還有一種情況：有在做，但沒彎到目標就站回來。只要走過中間地帶四成以上、持續 0.4 秒以上，就記成一次「嘗試」，不計次，但會列入品質評分，並用語音提醒「幅度不足」。（約 65 秒）`,
+  `回到實機畫面對照一下。半蹲起彎到 126 度以內算進入彎曲區，回到 149 度以上算進入伸直區。
+右邊這張，左膝 125 度，剛好進入彎曲區，這時候還不算，要等站回來。左邊這張站直到 180 度，進入伸直區，而且這一下到過彎曲區，所以跳出「標準動作！+1 次」。
+這兩張是改版前拍的，提示文字和現在略有不同，但門檻一樣是 126 和 149 度。左邊上方的橘色提示「動作變慢了，需要休息一下嗎？」是疲勞偵測，等一下會講。（約 50 秒）`,
   `這些門檻不是寫死的。這張表是系統預設的六個動作：膝屈伸、坐姿膝伸直、坐到站、半蹲、橋式、肩外展，各自看哪個關節、門檻多少。
 右邊是醫師端的畫面，醫師可以針對每位病患調組數、次數、彎曲和伸直角度，還有容許誤差。例如剛開完刀的病人彎不到 95 度，醫師就把門檻放寬，等進步了再收緊。
-存檔後病患端即時同步。所以醫師調的不是一段文字說明，而是狀態機真正在用的參數。（約 40 秒）`,
-  `整個動作做完，我們給一個品質分數 Q：有效次數除以有效加無效的總次數，乘以 100，下限 55 分；90 分以上三顆星，75 以上兩顆星。例如 20 次有效、2 次無效，20 除以 22 是 90.9，四捨五入 91 分，三顆星。分數和有效、無效次數會一起上傳，給醫師當客觀指標。
-另一個是疲勞偵測。我們記下每次有效動作的時間，比較前三次和最後三次的平均間隔，後段慢到 1.7 倍以上，就用語音問「動作變慢了，需要休息一下嗎？」。每組最多提醒一次，不會一直吵。（約 45 秒）`,
-  `前面每一個判斷，都建立在角度上，所以這一段最後要驗證：角度量得準不準？
+存檔後病患端即時同步。所以醫師調的不是一段文字說明，而是計次真正在用的參數；程式也會把容許誤差限制在兩個門檻差距的四成以內，兩個區域不會重疊。（約 45 秒）`,
+  `以前的品質分數只看有效和無效次數的比例，而舊版的無效次數其實一直記不到，結果分數幾乎都是 100。現在每一下拆成四個分項來評。
+活動度占四成，看處方要求的角度範圍，這一下涵蓋了多少，留 5 度誤差，因為姿態估計本身就有幾度誤差。節奏看去程和回程各花多久，單程一秒以上滿分，太快代表在甩。平順度用 SPARC，把速度曲線轉到頻域看有多複雜，一氣呵成大約是負 1.4，中途停頓就會變差。軀幹穩定看身體有沒有跟著歪，只評軀幹應該不動的三個動作。
+總分是活動度比例乘上四項的加權平均，所以只做一半幅度，再平順也只拿一半左右，也沒有保底分。右邊是合成資料的結果：標準動作 100 分，用甩的 76、只彎到 112 度 78、又快又淺 61；改版前，這些全部是 100 分三顆星。
+疲勞偵測照舊：後三下的間隔比前三下慢 1.7 倍以上，就用語音問要不要休息。這些門檻都是工程預設，還需要治療師幫忙校正。（約 80 秒）`,
+  `改了這麼多，要怎麼證明比較好？真人影片沒有標準答案，所以先做合成資料：程式產生角度已知的動作，再加上雜訊、突波和不同的更新率，同一份資料分別丟給舊版和新版。
+300 場隨機訓練裡，舊版完全數對的只有 43 場，其他 257 場都是多算；新版是 297 場，平均每場只差 0.01 下。人站著不動、每秒來一次突波，舊版一分鐘誤算 29 下，新版 0 下。幅度不夠的嘗試，舊版完全沒有紀錄，新版實際 586 次記到 587 次。品質分數也從一律 100 分，變成依動作好壞落在 61 到 91 分。
+這些都是合成資料，雜訊大小是我們假設的，證明的是演算法的行為，不是真人身上的準確度。動作相關的單元測試 12 項全部通過。（約 70 秒）`,
+  `合成資料之外，我們也在真人身上量過角度準不準。
 我們找了 5 位身高 155 到 180 公分、體型不同的受測者，做深蹲、T 字伸展和擴胸三個動作。
 對照的真值是醫療級量角器量的靜止關節角度，再跟系統算出來的角度比，用平均絕對誤差 MAE 當指標。
 結果在室內光源充足的情況下，三個動作的誤差都在 3% 以內，落在臨床關節活動度的判讀範圍裡，跟 Stenum 等人用 2D 影像做步態分析的結論一致。
-要老實說，5 個人、3 個動作，樣本還很小，最後講限制時會再提。（約 50 秒）`,
+要老實說，這組實測是在改用 3D 之前、用 2D 角度做的，5 個人、3 個動作，樣本也還小；3D 角度在真機上的準確度，是我們下一步要補量的。（約 50 秒）`,
   `骨架和計次講完了，接下來從演算法回到使用情境與資料設計，回答兩件事：這些數字最後是誰在用？又是怎麼存、怎麼控管的？（約 12 秒）`,
   `先看一天怎麼過。這張泳道圖串起三個角色每天的使用情境，由上到下是醫師、病患、家屬。
-醫師開的處方，包括角度門檻，會即時同步到病患的 iPad。病患在島嶼地圖選今天的關卡，看完示範、舉手 1.5 秒開始，鏡頭即時判定有效和無效次數，用國語或台語報數；做完看到分數和星等，再回報疼痛 0 到 10 分。
+醫師開的處方，包括角度門檻，會即時同步到病患的 iPad。病患在島嶼地圖選今天的關卡，看完示範、舉手 1.5 秒開始，鏡頭即時判斷動作有沒有到位，用國語或台語報數；做完看到分數和星等，再回報疼痛 0 到 10 分。
 結果上傳後同時送到兩端：醫師在疼痛 7 分以上、好幾天沒練、服藥率低於七成時收到自動通知；家屬看得到完成率和疼痛趨勢，負責的是動機，可以傳打氣、上傳回憶照片。
 隔天病患打開 App，就會看到新的處方、家人的打氣，還有隨進度在「時光迴廊」解鎖的照片。整個循環上傳的資料邊界很清楚：只有次數、分數和疼痛，影像和骨架座標都留在 iPad 上。（約 60 秒）`,
   `流程圖裡病患那一條，實際畫面長這樣。打開是一個 3D 島嶼地圖，每天的復健動作就是關卡，做完一關解鎖下一關，拿星星。
@@ -3132,7 +3075,7 @@ CPU 平均 15% 到 25%，連續訓練 30 分鐘大約耗電 10%，不會過熱�
 最關鍵的是 members：帳號加入某間診所時寫一筆，裡面的 patientIds 記錄他能看哪幾位病患。病患帳號只會有一位，家屬可以有好幾位，所以帳號和病患是多對多，靠這個陣列串起來。
 左下角是安全規則實際的寫法：讀任何一筆病患資料前，規則都會查這張表，看這位病患在不在你的 patientIds 裡。（約 55 秒）`,
   `這張是病患資料的部分，全部放在「clinics／醫師 uid」底下，一共 14 種，每一筆都帶 patientId。
-左邊是處方和訓練：plans 是每個動作的參數，也就是前面講的彎曲、伸直門檻和容許誤差；sessions 是每次訓練的結果，有效、無效次數、品質、星等和疼痛分數。右邊是用藥和服藥紀錄。中間下面是其他九種：回診、對話、打氣、通知、時光迴廊、照片，還有小伴的對話和記憶。
+左邊是處方和訓練：plans 是每個動作的參數，也就是前面講的彎曲、伸直門檻和容許誤差；sessions 是每次訓練的結果，有效次數、幅度不足的次數、品質、星等、各分項分數和疼痛分數。右邊是用藥和服藥紀錄。中間下面是其他九種：回診、對話、打氣、通知、時光迴廊、照片，還有小伴的對話和記憶。
 有兩個設計值得提。第一，每筆都帶 patientId，安全規則靠它判斷能不能讀，查詢也一律加上 patientId 條件。第二，文件 ID 由內容組成，像服藥紀錄就是「日期、藥、時段」，處方是「病患、動作」，同一格重送只會覆寫、不會多出一筆，這也是離線補傳不會重複的原因。（約 60 秒）`,
   `這一段最後，把權限和同步收在一起。醫療資料的權限要嚴，限制寫在 Firestore 安全規則裡，不是只靠前端隱藏按鈕：醫師只讀得到自己診所的病患，病患只讀自己，家屬只讀綁定的病患；綁定靠的就是剛才的邀請碼。
 居家網路不一定穩，所以訓練結果先寫本機佇列，恢復連線自動補傳；因為文件 ID 由內容組成，重送只會覆寫，不會出現重複紀錄。
@@ -3151,7 +3094,7 @@ CPU 平均 15% 到 25%，連續訓練 30 分鐘大約耗電 10%，不會過熱�
 左邊是知識邊界，管它說什麼：命中的衛教原文引用，不讓模型改寫，所以審過的句子就是病人看到的句子，下面附出處；衛教依診斷過濾；生成時提示詞只放 App 的即時資料和檢索到的參考，明確要求不加入裡面沒有的醫療建議、不診斷、不開藥；緊急狀況完全不走生成。
 右邊是權限邊界，管它看誰的資料，一共四層：最底層是 Firestore 規則，小伴的對話和記憶，病患只能寫自己的；索引層，每位病患一份索引，別人的資料根本不在裡面；輸入層，問到別人就直接拒絕，對話歷史和記憶也先濾掉；輸出層，模型如果講出其他病患的姓名或病歷號，整段換成拒絕，也不寫進記憶。
 這些行為都有單元測試，10 項全部通過。（約 65 秒）`,
-  `技術和系統都講完了。最後一段放到市場上比一比：國外有沒有人在做？跟他們比，我們站在哪？接著講限制和結論。（約 12 秒）`,
+  `技術和系統都講完了。最後一段放到市場上比一比：國外有沒有人在做？跟他們比，我們站在哪？（約 12 秒）`,
   `先看市場。國外，鏡頭式的數位復健已經是很大的生意：Hinge Health 2025 年營收 5.88 億美元、成長 51%，會員約 78 萬人，去年五月上市；它的 TrueMotion 就是用手機鏡頭做 3D 動作分析，不用感測器。今年一月，Sword Health 以 2.85 億美元併購 Kaia Health，Kaia 的動作教練也是用前鏡頭即時評估姿勢。
 台灣這邊，需要的人很多：2024 年符合長照資格的約 55.8 萬人；但全國執業的物理治療師在 2025 年是 9,138 位，而且這是醫院、診所、長照所有場域加起來的數字。
 所以國外已經證明「鏡頭加上治療師遠端追蹤」這條路走得通；台灣缺的是聽得懂台語、接得上院所的居家版本。（約 55 秒）`,
@@ -3163,14 +3106,17 @@ CPU 平均 15% 到 25%，連續訓練 30 分鐘大約耗電 10%，不會過熱�
 第二，長輩聽得懂：報數、休息提醒、小伴的回覆都有台語，這是比較的產品都沒有的。
 第三，處方就是參數：醫師設的角度門檻直接驅動計次，家屬端和自動通知把三方接成循環。
 第四，AI 有出處也有邊界：衛教原文引用並附出處，評測 0 答錯，問到別人的資料直接拒絕。
-切入點上，我們不打算自己開診所，而是當醫院復健科和物理治療所的居家延伸：治療師開處方，病患在家練，家屬一起看。（約 55 秒）`,
-  `講結論之前，先老實講限制。第一，單一鏡頭只有 2D，旋轉或往鏡頭方向的動作判斷不了，所以動作庫目前都是大關節屈伸。第二，準確度會受光線、遮蔽、衣著影響，實驗都在光線充足的室內做。第三，樣本只有 5 人 3 個動作，還沒在真正的病患身上做臨床驗證。第四，小伴的衛教內容是我們自己整理的示範稿，還沒有經過醫療人員審閱，生成的部分也需要支援 WebGPU 的裝置。
-下一步，我們想用病患近期的無效次數比例，自動建議醫師調高或調低難度；請治療師審閱衛教，並用真實對話擴充小伴的評測集；加入客語、語速調整和 Android 版；也想試多視角或 3D 姿態估測，最後和醫院合作做臨床試驗。（約 55 秒）`,
-  `回到開頭那張半蹲起的截圖，現在可以用四句話總結。
-第一，邊緣端：33 點骨架在裝置上即時推論，影像不上傳，隱私是從架構上保證的。
-第二，可量化：從角度到狀態機，再到有效次數和品質分數，門檻是醫師可以設定的處方參數。
-第三，有邊界：小伴先檢索再回答並附出處，問到別人的資料就拒絕。
-第四，可落地：三端同步、權限和離線補傳都做完，中階裝置就跑得動。
-我們希望讓在家復健的長輩，身邊多一個看得懂動作、也聽得懂台語的夥伴。（約 40 秒）`,
-  `以上是我們的報告，謝謝各位老師和同學，歡迎提問。（約 10 秒）`,
+切入點上，我們不打算自己開診所，而是當醫院復健科和物理治療所的居家延伸：治療師開處方，病患在家練，家屬一起看。
+我們希望讓在家復健的長輩，身邊多一個看得懂動作、也聽得懂台語的夥伴。（約 60 秒）`,
+  `以上是我們的報告，謝謝各位老師和同學，歡迎提問。後面還有幾頁備用的技術細節，被問到時再翻。（約 10 秒）`,
+  `這是推論迴圈的核心程式。我們用 requestAnimationFrame 每一幀叫一次，但關鍵是這個 busy 旗標：上一幀的推論還沒回來，這一幀就直接跳過。
+如果不這樣做，推論比畫面慢的時候，請求會一直排隊，骨架就會越來越落後。丟幀的話，使用者看到的永遠是最新的一幀。
+另外幾個細節：maxPoses 設 1，只追蹤一個人；flipHorizontal 設 false，鏡像留給畫面處理；每秒算一次 FPS 顯示在畫面上；偶爾一兩幀失敗不會中斷，連續 30 次失敗才進錯誤畫面讓使用者重試。（約 50 秒）`,
+  `BlazePose 偶爾會初始化成功、卻一直回傳空陣列。難的地方是：畫面上沒有點，可能是模型壞了，也可能只是使用者走去拿椅子。
+所以我們不是一看到沒點就切換。條件是連續 90 幀、可見點少於 5 個，大約三秒，才臨時建一個 MoveNet，拿同一幀來看。
+如果 MoveNet 看得到 5 個點以上，代表人在、是 BlazePose 出問題，就切過去並釋放 BlazePose；如果 MoveNet 也看不到，代表人真的不在，就把 MoveNet 釋放掉，繼續用 BlazePose 等人回來。（約 50 秒）`,
+  `這頁講一個很容易踩的坑。前鏡頭的畫面要鏡像，不然使用者舉右手、畫面裡是左手，長輩會很混亂。
+我們一開始讓模型也做 flipHorizontal，結果影片鏡像一次、座標又鏡像一次，骨架整個左右錯開。
+後來規則定成：模型永遠吃原始影像、輸出原始座標，鏡像只在畫骨架的時候做一次。影片用 object-fit cover 填滿畫面，所以縮放比例取寬高比較大的那個，再加上置中偏移，最後 x 用畫布寬度減掉，就是鏡像。
+另外 iPad 是 Retina 螢幕，canvas 會依 devicePixelRatio 放大，線條才不會糊。（約 50 秒）`,
 ];
