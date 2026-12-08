@@ -1810,68 +1810,83 @@ const Inc = ({ x1, y1, x2, y2, lx, ly }: { x1: number; y1: number; x2: number; y
 
 const UseCase: Page = () => (
   <Frame>
-    <Head eyebrow="04 三端照護循環" title="Use Case：三種角色各自能做什麼" />
+    <Head eyebrow="04 三端照護循環" title="Use Case" />
     <svg style={{ position: 'absolute', left: 0, top: 240 }} width={1920} height={740} viewBox="0 240 1920 740">
       <defs>
         <marker id="uc-arrow" viewBox="0 0 10 10" refX={9} refY={5} markerWidth={9} markerHeight={9} orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" fill={amberFill} />
         </marker>
       </defs>
-      {/* system boundary */}
       <rect x={410} y={258} width={1130} height={710} rx={18} fill="#FFFDF8" fillOpacity={0.55} stroke={tealMid} strokeWidth={3} />
       <text x={438} y={296} fontSize={24} fontWeight={700} fill={tealDeep}>
         倍伴練系統
       </text>
-      <text x={1515} y={952} textAnchor="end" fontSize={20} fill={muted}>
-        ※ 三種身分皆需登入，讀寫範圍由 Firestore 安全規則限制
-      </text>
-
-      {/* actors */}
-      <Actor x={230} y={560} name="病患" color="#0F766E" />
-      <Actor x={1730} y={400} name="醫師" color={sky} />
-      <Actor x={1730} y={740} name="家屬" color={rose} />
-
-      {/* patient associations */}
-      <Assoc x1={270} y1={530} x2={500} y2={340} />
-      <Assoc x1={270} y1={535} x2={500} y2={425} />
-      <Assoc x1={270} y1={540} x2={500} y2={510} />
-      <Assoc x1={270} y1={545} x2={500} y2={595} />
-      <Assoc x1={270} y1={550} x2={500} y2={680} />
-      <Assoc x1={270} y1={575} x2={850} y2={878} />
-      {/* doctor associations */}
-      <Assoc x1={1690} y1={370} x2={1470} y2={340} />
-      <Assoc x1={1690} y1={375} x2={1470} y2={425} />
-      <Assoc x1={1690} y1={380} x2={1470} y2={510} />
-      {/* family associations */}
-      <Assoc x1={1690} y1={710} x2={1470} y2={620} />
-      <Assoc x1={1690} y1={715} x2={1470} y2={705} />
-      <Assoc x1={1690} y1={720} x2={1470} y2={790} />
-      <Assoc x1={1690} y1={770} x2={1150} y2={878} />
-
-      {/* include */}
-      <Inc x1={780} y1={340} x2={858} y2={340} lx={819} ly={318} />
-      <Inc x1={740} y1={368} x2={892} y2={425} lx={850} ly={384} />
-
-      {/* patient use cases */}
-      <UC cx={640} cy={340} text="島嶼闖關訓練" />
-      <UC cx={640} cy={425} text="回報疼痛（0–10）" />
-      <UC cx={640} cy={510} text="用藥提醒" />
-      <UC cx={640} cy={595} text="與小伴對話" />
-      <UC cx={640} cy={680} text="時光迴廊解鎖照片" />
-      {/* included */}
-      <UC cx={1000} cy={340} text="骨架偵測與計次" dashed />
-      <UC cx={1000} cy={450} text="語音報數與提醒" dashed />
-      {/* shared */}
-      <UC cx={1000} cy={878} text="綁定（邀請碼／QR）" rx={150} />
-      {/* doctor */}
-      <UC cx={1330} cy={340} text="開立處方與角度門檻" />
-      <UC cx={1330} cy={425} text="查看依從率與品質" />
-      <UC cx={1330} cy={510} text="接收異常通知" />
-      {/* family */}
-      <UC cx={1330} cy={620} text="查看進度與疼痛趨勢" />
-      <UC cx={1330} cy={705} text="傳送打氣訊息" />
-      <UC cx={1330} cy={790} text="上傳回憶照片" />
+      <Actor x={230} y={540} name="病患" color="#0F766E" />
+      <Actor x={230} y={835} name="家屬" color={rose} />
+      <Actor x={1730} y={550} name="醫師／治療師" color={sky} />
+      <Assoc x1={272} y1={460} x2={460} y2={350} />
+      <Assoc x1={272} y1={470} x2={460} y2={430} />
+      <Assoc x1={272} y1={480} x2={460} y2={510} />
+      <Assoc x1={272} y1={490} x2={460} y2={590} />
+      <Assoc x1={272} y1={600} x2={850} y2={685} />
+      <Assoc x1={272} y1={606} x2={850} y2={780} />
+      <Assoc x1={272} y1={840} x2={460} y2={850} />
+      <Assoc x1={272} y1={850} x2={460} y2={928} />
+      <Assoc x1={272} y1={820} x2={850} y2={695} />
+      <Assoc x1={272} y1={830} x2={850} y2={790} />
+      <Assoc x1={1688} y1={500} x2={1500} y2={350} />
+      <Assoc x1={1688} y1={510} x2={1500} y2={430} />
+      <Assoc x1={1688} y1={520} x2={1500} y2={510} />
+      <Assoc x1={1688} y1={530} x2={1500} y2={590} />
+      <Assoc x1={1688} y1={606} x2={1150} y2={685} />
+      <Assoc x1={1688} y1={612} x2={1150} y2={780} />
+      <Inc x1={740} y1={350} x2={850} y2={350} lx={795} ly={336} />
+      <Inc x1={733} y1={366} x2={856} y2={422} lx={830} ly={382} />
+      <Inc x1={720} y1={374} x2={870} y2={488} lx={775} ly={480} />
+      <UC cx={600} cy={350} text="群島冒險闖關" />
+      <UC cx={600} cy={430} text="小伴助手" />
+      <UC cx={600} cy={510} text="用藥提醒與打卡" />
+      <UC cx={600} cy={590} text="復健成果與里程碑" />
+      <UC cx={600} cy={850} text="監看復健動態" />
+      <UC cx={600} cy={928} text="發送鼓勵與時光迴廊" />
+      <UC cx={1000} cy={350} text="骨架偵測與計次" rx={150} dashed />
+      <UC cx={1000} cy={430} text="語音報數與提醒" rx={150} dashed />
+      <UC cx={1000} cy={510} text="結算與疼痛回報" rx={150} dashed />
+      <UC cx={1000} cy={685} text="帳號登入與綁定" rx={150} />
+      <UC cx={1000} cy={780} text="即時通訊與通知" rx={150} />
+      <UC cx={1360} cy={350} text="人體模型與復健處方" />
+      <UC cx={1360} cy={430} text="設定角度門檻" />
+      <UC cx={1360} cy={510} text="復健數據分析" />
+      <UC cx={1360} cy={590} text="排程回診預約" />
     </svg>
+  </Frame>
+);
+
+/* ---------- Demo 轉場 ---------- */
+
+const DemoStep = ({ n, title, body }: { n: string; title: string; body: string }) => (
+  <div style={{ display: 'flex', gap: 28, alignItems: 'flex-start', marginBottom: 30 }}>
+    <NumDot n={n} size={56} />
+    <div>
+      <div style={{ fontSize: 34, fontWeight: 700 }}>{title}</div>
+      <div style={{ fontSize: 26, color: muted, marginTop: 6, lineHeight: 1.5 }}>{body}</div>
+    </div>
+  </div>
+);
+
+const Demo: Page = () => (
+  <Frame>
+    <Head eyebrow="04 三端照護循環" title="現場示範：iPad 實機 Demo" />
+    <div style={{ position: 'absolute', left: PAD, top: 270, width: 1100 }}>
+      <DemoStep n="1" title="病患端選關" body="打開島嶼地圖，選今天的復健動作，看示範說明" />
+      <DemoStep n="2" title="舉手開始" body="站到鏡頭前，舉手約 1.5 秒自動開始，不用走回去按螢幕" />
+      <DemoStep n="3" title="一次標準、一次半套" body="標準動作語音報數 +1；只彎一半就站起來，提醒「幅度不足」" />
+      <DemoStep n="4" title="結算與回饋" body="看分數與星等、回報疼痛，再到家屬端與醫師端看同步的結果" />
+    </div>
+    <div style={{ position: 'absolute', right: PAD, top: 290, width: 420, height: 560, borderRadius: 'var(--osd-radius)', background: tealSoft, border: `2px solid ${tealMid}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 20 }}>
+      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 96, fontWeight: 700, color: 'var(--osd-accent)', letterSpacing: '0.08em' }}>DEMO</div>
+      <div style={{ fontSize: 28, color: tealDeep }}>切換到 iPad 畫面</div>
+    </div>
   </Frame>
 );
 
@@ -2123,7 +2138,7 @@ const Latency: Page = () => (
       <Metric value="< 0.5" unit="s" label="做錯 → 語音提示" note="雲端分析通常超過 1 秒" warm />
       <Metric value="15–25" unit="%" label="CPU 平均使用率" note="4GB RAM 下不過熱、不閃退" />
       <Metric value="≈ 10" unit="%" label="30 分鐘訓練耗電" note="一般家用裝置可以長期用" />
-      <Metric value="37–38" unit="FPS" label="iPad 實機" note="實機截圖左上角的即時讀數" warm />
+      <Metric value="37–38" unit="FPS" label="iPad 實機" note="iPad 實機畫面左上角的即時讀數" warm />
     </div>
   </Frame>
 );
@@ -2150,76 +2165,46 @@ const PHead = ({ children, us = false }: { children: ReactNode; us?: boolean }) 
   <span style={{ width: 160, textAlign: 'center', fontSize: 24, fontWeight: 700, color: us ? 'var(--osd-accent)' : muted }}>{children}</span>
 );
 
+const PRODUCTS = ['CareYou', 'Kemtai', 'Kaia Health', 'Hinge Health', 'Physitrack', 'Motuslink', '工研院上肢復健', 'MotionArc'];
+const PFEATURES: [string, string][] = [
+  ['攝影機即時骨架辨識', '11110101'],
+  ['不需穿戴裝置', '11111101'],
+  ['即時語音回饋', '10100110'],
+  ['本土語音引導', '10000000'],
+  ['AI 對話陪伴', '10010000'],
+  ['醫療人員管理', '11001110'],
+];
+const PL = 300;
+const PW = 172;
+const PRH = 84;
+
 const Products: Page = () => (
   <Frame>
     <Head eyebrow="05 實驗與結論" title="與現有產品比較" />
-    <div style={{ position: 'absolute', left: PAD, top: 262, width: 800 }}>
-      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700, marginBottom: 12 }}>居家運動 App</div>
-      <PRow head label="功能">
-        <PHead>JoiiSports</PHead>
-        <PHead>Uniigym</PHead>
-        <PHead us>本系統</PHead>
-      </PRow>
-      <PRow label="手機鏡頭動態辨識">
-        <Mk v="✔" good />
-        <Mk v="✔" good />
-        <Mk v="✔" good />
-      </PRow>
-      <PRow label="復健導向骨架渲染">
-        <Mk v="✘" good={false} />
-        <Mk v="✘" good={false} />
-        <Mk v="✔" good />
-      </PRow>
-      <PRow label="無障礙視聽設計">
-        <Mk v="✘" good={false} />
-        <Mk v="✘" good={false} />
-        <Mk v="✔" good />
-      </PRow>
-      <PRow label="本土語言語音引導">
-        <Mk v="✘" good={false} />
-        <Mk v="✘" good={false} />
-        <Mk v="✔" good />
-      </PRow>
+    <div style={{ position: 'absolute', left: PAD + PL, top: 244, width: PW, height: 60 + PRH * PFEATURES.length + 8, background: tealSoft, borderRadius: 12 }} />
+    <div style={{ position: 'absolute', left: PAD, top: 250, width: PL + PW * PRODUCTS.length }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', height: 54, borderBottom: '2px solid var(--osd-text)' }}>
+        <span style={{ width: PL, fontSize: 22, fontWeight: 600, color: muted, paddingBottom: 8 }}>功能</span>
+        {PRODUCTS.map((name, i) => (
+          <span key={name} style={{ width: PW, textAlign: 'center', fontSize: 23, fontWeight: 700, color: i === 0 ? 'var(--osd-accent)' : muted, paddingBottom: 8, lineHeight: 1.2 }}>
+            {name}
+          </span>
+        ))}
+      </div>
+      {PFEATURES.map(([label, marks]) => (
+        <div key={label} style={{ display: 'flex', alignItems: 'center', height: PRH, borderBottom: `1px solid ${line}` }}>
+          <span style={{ width: PL, fontSize: 28, fontWeight: 600 }}>{label}</span>
+          {marks.split('').map((m, i) => (
+            <span key={i} style={{ width: PW, textAlign: 'center', fontSize: 36, fontWeight: 700, color: m === '1' ? 'var(--osd-accent)' : amber }}>
+              {m === '1' ? '✔' : '✘'}
+            </span>
+          ))}
+        </div>
+      ))}
     </div>
-    <div style={{ position: 'absolute', left: 1000, top: 262, width: 800 }}>
-      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 34, fontWeight: 700, marginBottom: 12 }}>物理治療方案</div>
-      <PRow head label="功能">
-        <PHead>Youdon</PHead>
-        <PHead>Sword Health</PHead>
-        <PHead us>本系統</PHead>
-      </PRow>
-      <PRow label="即時動作糾正">
-        <Mk v="✘" good={false} />
-        <Mk v="✔" good />
-        <Mk v="✔" good />
-      </PRow>
-      <PRow label="本土方言語音">
-        <Mk v="✘" good={false} />
-        <Mk v="✘" good={false} />
-        <Mk v="✔" good />
-      </PRow>
-      <PRow label="需要穿戴裝置">
-        <Mk v="不需要" good />
-        <Mk v="需要" good={false} />
-        <Mk v="不需要" good />
-      </PRow>
+    <div style={{ position: 'absolute', left: PAD, right: PAD, top: 836, padding: '18px 28px', background: tealSoft, borderLeft: '8px solid var(--osd-accent)', borderRadius: 8, fontSize: 32, fontWeight: 700 }}>
+      一台 iPad、不用穿戴裝置，用台語語音陪長輩在家復健，醫師同步掌握進度。
     </div>
-    <p
-      style={{
-        position: 'absolute',
-        left: PAD,
-        right: PAD,
-        top: 810,
-        margin: 0,
-        fontFamily: 'var(--osd-font-display)',
-        fontSize: 34,
-        fontWeight: 700,
-        lineHeight: 1.5,
-      }}
-    >
-      健身 App 只數次數，臨床方案要穿戴；我們只靠鏡頭做到關節角度等級的即時糾正，再加上本土語言。
-    </p>
-    <p style={{ position: 'absolute', left: PAD, top: 930, margin: 0, fontSize: 20, color: muted }}>資料：專題書面報告表 4.3、4.4</p>
   </Frame>
 );
 
@@ -2313,7 +2298,6 @@ export const meta: SlideMeta = {
 
 export default [
   Cover,
-  FirstLook,
   Agenda,
   Background,
   Barriers,
@@ -2332,15 +2316,13 @@ export default [
   Occlusion,
   HandRaise,
   RepFsm,
-  LiveProof,
   Prescription,
   QualityFatigue,
   Sec04,
   CareLoop,
-  UseCase,
   TrainingFlow,
-  PatientSide,
-  FamilyDoctor,
+  UseCase,
+  Demo,
   SyncAuth,
   Sec05,
   Accuracy,
@@ -2355,10 +2337,6 @@ export const notes: (string | undefined)[] = [
   `各位老師、同學好，我們是林峰正老師指導的專題小組。
 我們的題目是「基於 TensorFlow 邊緣端點之即時骨架動態感知系統」，做出來的 App 叫「倍伴練」。
 一句話講完：讓病患在家用一台 iPad 做復健，鏡頭看得懂動作有沒有做到位，而且影像完全不離開這台 iPad。（約 25 秒）`,
-  `先看這張實機截圖，這是在 iPad 上做「半蹲起」的畫面。
-左上角寫著 BlazePose 33 點、目前看得到 26 點、38 FPS；身上的綠線和黃線是骨架，黃色那段是這個動作要看的腿。
-右邊是左膝的即時角度 125 度，目標區間 110 到 165 度，下面的 5/10 是系統自己數的次數。
-這些全部是 iPad 自己算的，沒有任何一幀影像上傳。接下來二十分鐘，就是在拆解這個畫面背後怎麼做到的。（約 45 秒）`,
   `今天分五段。先講我們想解決什麼問題；第二、三段是技術核心，也是今天的重點：模型怎麼在裝置上跑、怎麼把骨架變成角度、再變成有效次數。
 第四段講醫師、病患、家屬三端怎麼串起來；最後是實驗數據和結論。（約 20 秒）`,
   `台灣 2025 年已經進入超高齡社會，國發會推估到 2070 年，高齡人口會占 46.5%；65 歲以上的肌少症盛行率也有 6.7% 到 10%。
@@ -2414,9 +2392,6 @@ export const notes: (string | undefined)[] = [
 角度小於等於彎曲角度加誤差，算「彎到位」；大於等於伸直角度減誤差，算「伸直」。以半蹲起為例，就是 126 度以內和 149 度以上。
 流程是：從伸直開始往下彎，低於 140 度進入「彎曲中」；彎到 126 度以內進入「彎到位」；接著伸直回來的那一刻，判定一次有效，語音報數。
 如果只蹲一半就站回來，也就是進了「彎曲中」卻沒彎到位，這一下記成一次無效，語音提醒「幅度不足」。140 度是從伸直門檻往下、兩個門檻差距的四成，站著時骨架的小抖動不會被當成一次動作。半套的動作不算次數，但會被記下來，這是我們跟一般健身 App 只數次數最大的不同。（約 55 秒）`,
-  `回到實機畫面驗證一下。半蹲起的設定是彎曲 110 度、伸直 165 度、容許誤差 16 度，所以彎到 126 度以內算到位，回到 149 度以上算伸直。
-右邊這張，左膝 125 度，剛好進入彎曲區，左下角提示「保持彎曲，準備伸直」。左邊這張站直到 180 度，判定伸直，而且前面有彎到位，所以跳出「標準動作！+1 次」。
-左邊這張上方還有一個橘色提示「動作變慢了，需要休息一下嗎？」，這是疲勞偵測，等一下會講。（約 45 秒）`,
   `這些門檻不是寫死的。這張表是系統預設的六個動作：膝屈伸、坐姿膝伸直、坐到站、半蹲、橋式、肩外展，各自看哪個關節、門檻多少。
 右邊是醫師端的畫面，醫師可以針對每位病患調組數、次數、彎曲和伸直角度，還有容許誤差。例如剛開完刀的病人彎不到 95 度，醫師就把門檻放寬，等進步了再收緊。
 存檔後病患端即時同步。所以醫師調的不是一段文字說明，而是狀態機真正在用的參數。（約 40 秒）`,
@@ -2426,19 +2401,17 @@ export const notes: (string | undefined)[] = [
   `系統串起三種角色。醫師開處方，病患在家訓練，結果回饋給醫師和家屬，醫師再依數據調整處方，形成一個循環。
 家屬在這個循環裡負責動機：看得到進度，也能傳打氣、上傳回憶照片，照片會隨著病患的復健進度在「時光迴廊」裡一張張解鎖。
 這三端看的都是同一份 Firestore 資料，只是權限不同。接下來分別看病患端，和家屬、醫師端。（約 35 秒）`,
-  `這張是 Use Case 圖，整理三種角色在系統裡能做的事。
-病患在左邊：島嶼闖關訓練、回報疼痛、用藥提醒、跟小伴對話、看時光迴廊解鎖的照片。其中闖關訓練一定會包含兩件事，骨架偵測與計次，以及語音報數與提醒，所以用 include 表示。
-醫師在右上：開立處方和角度門檻、查看依從率與品質、接收異常通知。家屬在右下：看進度和疼痛趨勢、傳打氣訊息、上傳回憶照片。
-病患和家屬之間用邀請碼或 QR Code 綁定。三種身分都要登入，能讀寫的範圍由 Firestore 安全規則限制。（約 40 秒）`,
   `這張是一次訓練從頭到尾的流程。醫師先設定處方，包括動作、組數、次數、角度門檻和容許誤差。病患選今天的任務、看示範，站好後舉手約 1.5 秒開始。
 接著進入逐幀迴圈：每一幀偵測骨架、算角度；如果這一幀沒有可用的關節角度，就提示調整站位，計次狀態不動，等下一幀。
 有角度就照門檻判定：先彎到位、再伸直，才算有效一次。一組做完換下一組，全部完成後結算品質和星等，病患補填疼痛分數，最後同步到 Firebase，家屬和醫師就看得到，醫師可以據此調整下一輪處方。（約 50 秒）`,
-  `病患端打開是一個 3D 島嶼地圖，每天的復健動作就是關卡，做完一關解鎖下一關，拿星星。
-訓練時有語音教練，用雅婷 TTS 做國語和台語，報數、組間休息、動作變慢時的疲勞提醒都會講。做完會看到右邊的結算畫面，分數、星等，再請病患回報疼痛 0 到 10 分，7 分以上會提醒休息並通知醫師。
-還有一個陪伴助手「小伴」。安全相關的問題，像疼痛、頭暈、胸悶，走規則引擎，答案固定；一般聊天用 WebLLM 在 iPad 的 WebGPU 上跑 Qwen2.5。所以這個系統裡其實有兩個邊緣端模型，看動作的和陪聊天的，都在裝置上。（約 50 秒）`,
-  `左邊是家屬端，家屬綁定病患之後，可以看本週完成率、30 天趨勢、疼痛指數和各部位恢復狀況，也可以傳打氣訊息，會直接出現在病患首頁。
-右邊是醫師端開處方的畫面，醫師在人體模型上點要復健的部位，從動作庫挑動作，再設定頻率、組數和角度。
-醫師不用每天盯每一位病人：疼痛偏高、好幾天沒練、完成率偏低，系統會自動通知，醫師先處理需要關心的人。（約 40 秒）`,
+  `這張是 Use Case 圖，整理三種角色在系統裡能做的事。
+左上是病患：群島冒險闖關、跟小伴助手聊天、用藥提醒與打卡、看自己的復健成果與里程碑。其中闖關訓練一定會包含三件事：骨架偵測與計次、語音報數與提醒、結算與疼痛回報，所以用 include 表示。
+右邊是醫師或治療師：用人體模型開立復健處方、設定角度門檻、看復健數據分析、排程回診預約。左下是家屬：監看復健動態、發送鼓勵和上傳時光迴廊的照片。
+中間兩個是三種角色共用的：帳號登入與綁定，家屬靠邀請碼綁定病患；以及即時通訊與通知，例如疼痛偏高時通知醫師和家屬。接下來我們直接用 iPad 示範病患端的使用流程。（約 45 秒）`,
+  `接下來直接用 iPad 示範。（切換到 iPad 畫面）
+第一，病患端打開島嶼地圖，選今天的動作、看示範說明。第二，站到鏡頭前舉手約 1.5 秒，系統自動開始。
+第三，我們做一次標準的動作，系統語音報數加一；再故意做一次半套，只彎一半就站起來，系統會提醒「幅度不足」，這一下記成無效。
+第四，做完看結算畫面的分數和星等，回報疼痛，再切到家屬端和醫師端，看結果已經同步過去。（約 2～3 分鐘，視現場狀況）`,
   `醫療資料的權限要嚴。登入分醫師、病患、家屬三種身分，限制寫在 Firestore 安全規則裡，不是只靠前端隱藏按鈕：醫師只讀得到自己診所的病患，病患只讀自己，家屬只讀綁定的病患。
 綁定靠邀請碼，6 碼、7 天有效、只能用一次，家屬也可以掃 QR Code。
 居家網路不一定穩，所以訓練結果先寫本機佇列，恢復連線自動補傳；重送時用同一個文件 ID，所以不會出現重複紀錄。
@@ -2450,10 +2423,11 @@ export const notes: (string | undefined)[] = [
 要老實說，5 個人、3 個動作，樣本還很小，這點放在限制裡。（約 45 秒）`,
   `效能測試我們刻意不用 iPad，而是用一支 Snapdragon 695、4GB RAM 的中階手機，看入門裝置撐不撐得住。
 單幀骨架推論 18 到 25 毫秒，畫面維持 30 FPS 以上。從做錯動作到語音提示，端對端延遲低於 0.5 秒；雲端分析通常要超過 1 秒。
-CPU 平均 15% 到 25%，連續訓練 30 分鐘大約耗電 10%，不會過熱閃退。iPad 上就更寬裕了，前面截圖顯示的是 37、38 FPS。（約 40 秒）`,
-  `跟市面產品比。JoiiSports、Uniigym 這類居家健身 App 也有鏡頭辨識，但只停在數次數，沒有針對復健的關節角度判斷，也沒有無障礙設計和台語。
-物理治療這邊，Sword Health 有即時糾正，但要穿戴設備；Youdon 沒有即時糾正。
-我們的位置是：不用穿戴，只靠鏡頭做到關節角度等級的即時糾正，加上本土語言。（約 35 秒）`,
+CPU 平均 15% 到 25%，連續訓練 30 分鐘大約耗電 10%，不會過熱閃退。iPad 上就更寬裕了，剛才 Demo 畫面左上角顯示的是 37、38 FPS。（約 40 秒）`,
+  `跟市面上的產品比。我們挑了國內外 7 個用鏡頭或數位方式做復健的產品，資料都來自各家官網。
+前兩列是基本能力：鏡頭即時骨架辨識、不需穿戴，Kemtai、Kaia、Hinge、MotionArc 這些國外產品也都做得到，代表我們的技術跟國際產品同等級。
+差別在後面幾列：即時語音回饋有一半的產品有，但用台語這類本土語言引導長輩做復健的，只有我們；AI 對話陪伴也只有我們和 Hinge 有。
+一句話總結我們的優勢：一台 iPad、不用穿戴裝置，用台語語音陪長輩在家復健，醫師同步掌握進度。（約 45 秒）`,
   `最後講限制。第一，單一鏡頭只有 2D，旋轉或往鏡頭方向的動作判斷不了，所以動作庫目前都是大關節屈伸。第二，準確度會受光線、遮蔽、衣著影響，實驗都在光線充足的室內做。第三，樣本只有 5 人 3 個動作，還沒在真正的病患身上做臨床驗證。
 下一步，我們想用病患近期的無效次數比例，自動建議醫師調高或調低難度；加入客語和語速調整、推出 Android 版；也想試多視角或 3D 姿態估測，最後和醫院合作做臨床試驗。（約 45 秒）`,
   `總結三句話。
