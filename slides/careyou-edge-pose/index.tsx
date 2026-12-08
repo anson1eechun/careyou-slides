@@ -8,6 +8,8 @@ import islandMap from './assets/island-map.jpg';
 import liveExtend from './assets/live-extend.jpg';
 import liveFlex from './assets/live-flex.jpg';
 import resultShot from './assets/result.jpg';
+import systemArch from './assets/system-architecture.png';
+import trainingFlow from './assets/training-flow.png';
 
 export const design: DesignSystem = {
   palette: { bg: '#F7F2EA', text: '#22302F', accent: '#0F766E' },
@@ -1769,6 +1771,163 @@ const CareLoop: Page = () => (
   </Frame>
 );
 
+/* ---------- Use case ---------- */
+
+const UC = ({ cx, cy, text, rx = 140, dashed = false }: { cx: number; cy: number; text: string; rx?: number; dashed?: boolean }) => (
+  <g>
+    <ellipse cx={cx} cy={cy} rx={rx} ry={36} fill={card} stroke={dashed ? amberFill : tealDeep} strokeWidth={2.5} strokeDasharray={dashed ? '8 6' : undefined} />
+    <text x={cx} y={cy + 8} textAnchor="middle" fontSize={23} fill="#22302F">
+      {text}
+    </text>
+  </g>
+);
+
+const Actor = ({ x, y, name, color }: { x: number; y: number; name: string; color: string }) => (
+  <g stroke={color} strokeWidth={4} fill="none" strokeLinecap="round">
+    <circle cx={x} cy={y - 62} r={20} />
+    <line x1={x} y1={y - 42} x2={x} y2={y + 14} />
+    <line x1={x - 32} y1={y - 22} x2={x + 32} y2={y - 22} />
+    <line x1={x} y1={y + 14} x2={x - 26} y2={y + 56} />
+    <line x1={x} y1={y + 14} x2={x + 26} y2={y + 56} />
+    <text x={x} y={y + 96} textAnchor="middle" fontSize={28} fontWeight={700} fill={color} stroke="none">
+      {name}
+    </text>
+  </g>
+);
+
+const Assoc = ({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: number }) => (
+  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={muted} strokeWidth={2} />
+);
+
+const Inc = ({ x1, y1, x2, y2, lx, ly }: { x1: number; y1: number; x2: number; y2: number; lx: number; ly: number }) => (
+  <g>
+    <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={amberFill} strokeWidth={2} strokeDasharray="8 6" markerEnd="url(#uc-arrow)" />
+    <text x={lx} y={ly} textAnchor="middle" fontSize={18} fill={amber} fontFamily={mono}>
+      «include»
+    </text>
+  </g>
+);
+
+const UseCase: Page = () => (
+  <Frame>
+    <Head eyebrow="04 三端照護循環" title="Use Case：三種角色各自能做什麼" />
+    <svg style={{ position: 'absolute', left: 0, top: 240 }} width={1920} height={740} viewBox="0 240 1920 740">
+      <defs>
+        <marker id="uc-arrow" viewBox="0 0 10 10" refX={9} refY={5} markerWidth={9} markerHeight={9} orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill={amberFill} />
+        </marker>
+      </defs>
+      {/* system boundary */}
+      <rect x={410} y={258} width={1130} height={710} rx={18} fill="#FFFDF8" fillOpacity={0.55} stroke={tealMid} strokeWidth={3} />
+      <text x={438} y={296} fontSize={24} fontWeight={700} fill={tealDeep}>
+        倍伴練系統
+      </text>
+      <text x={1515} y={952} textAnchor="end" fontSize={20} fill={muted}>
+        ※ 三種身分皆需登入，讀寫範圍由 Firestore 安全規則限制
+      </text>
+
+      {/* actors */}
+      <Actor x={230} y={560} name="病患" color="#0F766E" />
+      <Actor x={1730} y={400} name="醫師" color={sky} />
+      <Actor x={1730} y={740} name="家屬" color={rose} />
+
+      {/* patient associations */}
+      <Assoc x1={270} y1={530} x2={500} y2={340} />
+      <Assoc x1={270} y1={535} x2={500} y2={425} />
+      <Assoc x1={270} y1={540} x2={500} y2={510} />
+      <Assoc x1={270} y1={545} x2={500} y2={595} />
+      <Assoc x1={270} y1={550} x2={500} y2={680} />
+      <Assoc x1={270} y1={575} x2={850} y2={878} />
+      {/* doctor associations */}
+      <Assoc x1={1690} y1={370} x2={1470} y2={340} />
+      <Assoc x1={1690} y1={375} x2={1470} y2={425} />
+      <Assoc x1={1690} y1={380} x2={1470} y2={510} />
+      {/* family associations */}
+      <Assoc x1={1690} y1={710} x2={1470} y2={620} />
+      <Assoc x1={1690} y1={715} x2={1470} y2={705} />
+      <Assoc x1={1690} y1={720} x2={1470} y2={790} />
+      <Assoc x1={1690} y1={770} x2={1150} y2={878} />
+
+      {/* include */}
+      <Inc x1={780} y1={340} x2={858} y2={340} lx={819} ly={318} />
+      <Inc x1={740} y1={368} x2={892} y2={425} lx={850} ly={384} />
+
+      {/* patient use cases */}
+      <UC cx={640} cy={340} text="島嶼闖關訓練" />
+      <UC cx={640} cy={425} text="回報疼痛（0–10）" />
+      <UC cx={640} cy={510} text="用藥提醒" />
+      <UC cx={640} cy={595} text="與小伴對話" />
+      <UC cx={640} cy={680} text="時光迴廊解鎖照片" />
+      {/* included */}
+      <UC cx={1000} cy={340} text="骨架偵測與計次" dashed />
+      <UC cx={1000} cy={450} text="語音報數與提醒" dashed />
+      {/* shared */}
+      <UC cx={1000} cy={878} text="綁定（邀請碼／QR）" rx={150} />
+      {/* doctor */}
+      <UC cx={1330} cy={340} text="開立處方與角度門檻" />
+      <UC cx={1330} cy={425} text="查看依從率與品質" />
+      <UC cx={1330} cy={510} text="接收異常通知" />
+      {/* family */}
+      <UC cx={1330} cy={620} text="查看進度與疼痛趨勢" />
+      <UC cx={1330} cy={705} text="傳送打氣訊息" />
+      <UC cx={1330} cy={790} text="上傳回憶照片" />
+    </svg>
+  </Frame>
+);
+
+/* ---------- 圖片頁：系統架構圖、訓練流程圖 ---------- */
+
+const Figure = ({ src, alt, w, h }: { src: string; alt: string; w: number; h: number }) => (
+  <div
+    style={{
+      position: 'absolute',
+      left: PAD,
+      top: 252,
+      width: w,
+      height: h,
+      background: '#FAFAF6',
+      border: `1px solid ${line}`,
+      borderRadius: 'var(--osd-radius)',
+      boxShadow: '0 6px 18px rgba(60, 48, 30, 0.06)',
+      overflow: 'hidden',
+    }}
+  >
+    <img src={src} alt={alt} style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+  </div>
+);
+
+const SidePoint = ({ k, text }: { k: string; text: string }) => (
+  <div style={{ marginBottom: 34 }}>
+    <div style={{ fontSize: 26, fontWeight: 700, color: 'var(--osd-accent)' }}>{k}</div>
+    <div style={{ fontSize: 24, lineHeight: 1.55, marginTop: 6 }}>{text}</div>
+  </div>
+);
+
+const SystemArch: Page = () => (
+  <Frame>
+    <Head eyebrow="02 邊緣端骨架感知" title="系統架構：三端照護 × 裝置端推論" />
+    <Figure src={systemArch} alt="系統架構圖：身分驗證、三端、病患裝置端推論、Cloud Firestore、小伴 AI" w={1280} h={721} />
+    <div style={{ position: 'absolute', left: 1450, top: 262, width: 350 }}>
+      <SidePoint k="一個入口" text="Firebase 驗證身分，依角色分流到病患、家屬、醫師三端。" />
+      <SidePoint k="推論在裝置" text="BlazePose 為主、MoveNet 備援，角度與計次都在病患裝置上算。" />
+      <SidePoint k="只同步結果" text="Firestore 只存處方與訓練結果，原始影像不離開裝置。" />
+    </div>
+  </Frame>
+);
+
+const TrainingFlow: Page = () => (
+  <Frame>
+    <Head eyebrow="04 三端照護循環" title="訓練流程：從醫師處方到結果同步" />
+    <Figure src={trainingFlow} alt="訓練流程圖：設定處方、查看示範、舉手啟動、逐幀偵測、判定動作、結算與同步" w={1160} h={719} />
+    <div style={{ position: 'absolute', left: 1330, top: 262, width: 470 }}>
+      <SidePoint k="啟動" text="站好後舉手約 1.5 秒自動開始，不必走回去按螢幕。" />
+      <SidePoint k="逐幀迴圈" text="看不到關節就提示調整站位、維持計次狀態，不拿錯的角度計次。" />
+      <SidePoint k="判定" text="先達彎曲門檻、再達伸直門檻才算有效 +1；門檻依醫師處方而異。" />
+      <SidePoint k="結算與同步" text="記錄有效／無效次數、品質與疼痛，同步給家屬與醫師。" />
+    </div>
+  </Frame>
+);
+
 const Feature = ({ x, title, body }: { x: number; title: string; body: string }) => (
   <Card style={{ position: 'absolute', left: x, top: 818, width: 820, height: 152, padding: '22px 34px' }}>
     <div style={{ fontSize: 28, fontWeight: 700 }}>{title}</div>
@@ -2161,6 +2320,7 @@ export default [
   Compare,
   Approach,
   Sec02,
+  SystemArch,
   Architecture,
   Models,
   Keypoints,
@@ -2177,6 +2337,8 @@ export default [
   QualityFatigue,
   Sec04,
   CareLoop,
+  UseCase,
+  TrainingFlow,
   PatientSide,
   FamilyDoctor,
   SyncAuth,
@@ -2212,6 +2374,10 @@ export const notes: (string | undefined)[] = [
 一，只用一台 iPad，靠前鏡頭，不接任何感測器。二，影像不出裝置，骨架偵測、角度、計次都在 iPad 上做，雲端只收結果。三，長輩看得懂、聽得懂：大字、大按鈕、國台語語音。
 範圍上，我們挑了膝屈伸、坐到站、半蹲、橋式、肩外展這類大關節動作，單一鏡頭在平面上就判斷得出來；系統定位是居家輔助和遠端追蹤，不取代醫師診斷。（約 45 秒）`,
   `接下來進入技術核心。這一段要回答的問題是：影像不出裝置，要怎麼做到即時，而且穩？（約 10 秒）`,
+  `先看整體架構。最上面是登入，Firebase 驗證帳號之後，依角色分到病患、家屬、醫師三端。
+病患端的裝置負責所有運算：鏡頭影像進 BlazePose 取 33 個點，辨識異常時切換 MoveNet，再算關節角度、判定動作、計次和語音回饋。
+右邊的 Cloud Firestore 只存處方、有效次數、動作品質和疼痛分數，依診所和病患範圍限制讀寫。原始鏡頭影像全程留在裝置上。
+最下面是小伴 AI：已知的問題直接讀資料回覆，其他聊天才交給裝置端的語言模型。下一頁把病患裝置這一段拆開來看。（約 45 秒）`,
   `這是整個系統的資料架構。左邊是 iPad，右邊是 Firebase。
 鏡頭影像進來之後，TensorFlow.js 載入本機的 BlazePose 模型抓 33 個關鍵點，算關節角度，判斷有效次數和品質，結果先放進本機佇列。
 中間這條線是唯一往外走的資料，就是右邊這段 JSON：動作、星等、品質分數、有效和無效次數、時間、疼痛分數。沒有影像，也沒有關鍵點座標。
@@ -2260,6 +2426,13 @@ export const notes: (string | undefined)[] = [
   `系統串起三種角色。醫師開處方，病患在家訓練，結果回饋給醫師和家屬，醫師再依數據調整處方，形成一個循環。
 家屬在這個循環裡負責動機：看得到進度，也能傳打氣、上傳回憶照片，照片會隨著病患的復健進度在「時光迴廊」裡一張張解鎖。
 這三端看的都是同一份 Firestore 資料，只是權限不同。接下來分別看病患端，和家屬、醫師端。（約 35 秒）`,
+  `這張是 Use Case 圖，整理三種角色在系統裡能做的事。
+病患在左邊：島嶼闖關訓練、回報疼痛、用藥提醒、跟小伴對話、看時光迴廊解鎖的照片。其中闖關訓練一定會包含兩件事，骨架偵測與計次，以及語音報數與提醒，所以用 include 表示。
+醫師在右上：開立處方和角度門檻、查看依從率與品質、接收異常通知。家屬在右下：看進度和疼痛趨勢、傳打氣訊息、上傳回憶照片。
+病患和家屬之間用邀請碼或 QR Code 綁定。三種身分都要登入，能讀寫的範圍由 Firestore 安全規則限制。（約 40 秒）`,
+  `這張是一次訓練從頭到尾的流程。醫師先設定處方，包括動作、組數、次數、角度門檻和容許誤差。病患選今天的任務、看示範，站好後舉手約 1.5 秒開始。
+接著進入逐幀迴圈：每一幀偵測骨架、算角度；如果這一幀沒有可用的關節角度，就提示調整站位，計次狀態不動，等下一幀。
+有角度就照門檻判定：先彎到位、再伸直，才算有效一次。一組做完換下一組，全部完成後結算品質和星等，病患補填疼痛分數，最後同步到 Firebase，家屬和醫師就看得到，醫師可以據此調整下一輪處方。（約 50 秒）`,
   `病患端打開是一個 3D 島嶼地圖，每天的復健動作就是關卡，做完一關解鎖下一關，拿星星。
 訓練時有語音教練，用雅婷 TTS 做國語和台語，報數、組間休息、動作變慢時的疲勞提醒都會講。做完會看到右邊的結算畫面，分數、星等，再請病患回報疼痛 0 到 10 分，7 分以上會提醒休息並通知醫師。
 還有一個陪伴助手「小伴」。安全相關的問題，像疼痛、頭暈、胸悶，走規則引擎，答案固定；一般聊天用 WebLLM 在 iPad 的 WebGPU 上跑 Qwen2.5。所以這個系統裡其實有兩個邊緣端模型，看動作的和陪聊天的，都在裝置上。（約 50 秒）`,
