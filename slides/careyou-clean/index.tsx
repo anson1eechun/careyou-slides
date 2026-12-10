@@ -621,8 +621,8 @@ const Agenda: Page = () => (
   </Frame>
 );
 
-const Stat = ({ value, label, note }: { value: string; label: string; note: string }) => (
-  <Card style={{ width: 533, height: 300, padding: '0 44px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+const Stat = ({ value, label, note, w = 533 }: { value: string; label: string; note: string; w?: number }) => (
+  <Card style={{ width: w, height: 300, padding: '0 44px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
     <div
       style={{
         fontFamily: 'var(--osd-font-display)',
@@ -642,9 +642,8 @@ const Background: Page = () => (
   <Frame>
     <Head eyebrow="01 問題與做法" title="居家復健，缺一個在旁邊看的人" />
     <div style={{ position: 'absolute', left: PAD, right: PAD, top: 262, display: 'flex', gap: 40 }}>
-      <Stat value="2025" label="台灣進入超高齡社會" note="65 歲以上人口超過 20%" />
-      <Stat value="46.5%" label="2070 年高齡人口占比" note="國家發展委員會推估" />
-      <Stat value="6.7–10%" label="65 歲以上肌少症盛行率" note="部分日照機構超過 50%" />
+      <Stat w={820} value="2025" label="台灣進入超高齡社會" note="65 歲以上人口超過 20%" />
+      <Stat w={820} value="6.7–10%" label="65 歲以上肌少症盛行率" note="部分日照機構超過 50%" />
     </div>
     <Card
       style={{
@@ -658,12 +657,12 @@ const Background: Page = () => (
       }}
     >
       <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 40, fontWeight: 700 }}>
-        沒人看著的時候，最常見的是「代償」
+        沒人看著的時候，不知道動作標不標準
       </div>
       <p style={{ margin: '20px 0 0', fontSize: 30, lineHeight: 1.6 }}>
-        膝蓋彎不下去，就用腰去湊；看起來有做，其實練錯地方。
+        在家自己練，不知道動作標不標準，練了效果就打折。
         <br />
-        代償動作會讓有效作功下降約 <b style={{ color: amber }}>30%–40%</b>，治療師又不可能每天到府。
+        動作不標準會讓有效作功下降約 <b style={{ color: amber }}>30%–40%</b>，治療師又不可能每天到府。
       </p>
     </Card>
   </Frame>
@@ -3310,8 +3309,8 @@ export const notes: (string | undefined)[] = [
   `今天分六段。先講我們想解決什麼問題。第二、三段是技術核心：模型怎麼在裝置上跑、跑得夠不夠快；骨架怎麼變成乾淨的角度訊號，再變成計次和品質分數，又怎麼驗證。
 第四段看醫師、病患、家屬三端實際怎麼用，還有資料庫怎麼設計；第五段講 AI 助手「小伴」怎麼回答，又怎麼守住知識和權限的邊界；最後跟現有產品比一比，收在我們的優勢。（約 30 秒）`,
   `第一段，先講問題：居家復健到底缺什麼、現有方案卡在哪裡，最後是我們的做法。`,
-  `台灣 2025 年已經進入超高齡社會，國發會推估到 2070 年，高齡人口會占 46.5%；65 歲以上的肌少症盛行率也有 6.7% 到 10%。
-這些人很多需要長期復健，但物理治療師不可能每天到家裡看。病患一個人在家做，最常見的問題是代償：膝蓋彎不下去，就用腰去湊，看起來有做，其實練錯地方。文獻指出代償會讓有效作功下降三到四成。
+  `台灣 2025 年已經進入超高齡社會；65 歲以上的肌少症盛行率也有 6.7% 到 10%。
+這些人很多需要長期復健，但物理治療師不可能每天到家裡看。病患一個人在家做，最常見的問題是不知道訓練動作標不標準，因此降低了訓練效果。例如膝蓋彎不下去，就用腰去湊，看起來有做，其實練錯地方。文獻指出動作不標準會讓有效作功下降三到四成。
 所以居家復健真正缺的，是一個在旁邊看、即時告訴你做對沒有的人。（約 45 秒）
 補充（投影片上已拿掉，用說的）：資料來源是國發會人口推估（2024）、Levin et al. (2015)、專題書面報告第一、三章。`,
   `那為什麼不用現成的方案？我們整理出三個門檻。
