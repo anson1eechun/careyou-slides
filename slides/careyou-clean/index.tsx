@@ -1442,7 +1442,7 @@ const RepSegment: Page = () => (
     <Steps>
       <Step>
         <Node x={120} w={540} title="遲滯" sub="進彎曲區 ≤ 126°，超過 130° 才算離開" />
-        <Node x={690} w={540} title="確認" sub="連續 2 格都在新區域，才算換區" />
+        <Node x={690} w={540} title="確認" sub="連續 2 張圖片都在新區域，才算換區" />
         <Node x={1260} w={540} title="最短間隔" sub="兩次計次至少相隔 600 ms" />
       </Step>
       <Step>
@@ -1542,20 +1542,16 @@ const PartRow = ({ name, w, desc }: { name: string; w: string; desc: string }) =
   </div>
 );
 
-const QRow = ({ name, score, stars, hi = false }: { name: string; score: string; stars: string; hi?: boolean }) => (
-  <div
-    style={{
-      display: 'flex',
-      alignItems: 'center',
-      height: 78,
-      borderBottom: `1px solid ${line}`,
-      background: hi ? amberSoft : 'transparent',
-      padding: '0 12px',
-    }}
-  >
-    <span style={{ flex: 1, fontSize: 30, color: hi ? amber : 'var(--osd-text)', fontWeight: hi ? 700 : 400 }}>{name}</span>
-    <span style={{ width: 90, textAlign: 'right', fontFamily: mono, fontSize: 32, fontWeight: 700 }}>{score}</span>
-    <span style={{ width: 150, textAlign: 'right', fontSize: 30, color: amberFill, letterSpacing: '0.08em' }}>{stars}</span>
+const StarTier = ({ stars, range, desc, eg }: { stars: string; range: string; desc: string; eg: string }) => (
+  <div style={{ display: 'flex', alignItems: 'center', height: 172, borderBottom: `1px solid ${line}` }}>
+    <span style={{ width: 230, fontSize: 60, color: amberFill, letterSpacing: '0.06em' }}>{stars}</span>
+    <div>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 20 }}>
+        <span style={{ fontFamily: mono, fontSize: 38, fontWeight: 700 }}>{range}</span>
+        <span style={{ fontSize: 28, fontWeight: 700 }}>{desc}</span>
+      </div>
+      <div style={{ fontSize: 24, color: muted, marginTop: 10 }}>{eg}</div>
+    </div>
   </div>
 );
 
@@ -1583,12 +1579,10 @@ const Quality: Page = () => (
       </div>
     </Card>
     <Card style={{ position: 'absolute', left: 980, top: 262, width: 820, height: 660, padding: '38px 44px' }}>
-      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 40, fontWeight: 700, marginBottom: 10 }}>分數會反映動作做得好不好</div>
-      <QRow name="標準：單程 1.5 秒、做滿" score="100" stars="★★★" />
-      <QRow name="單程 0.4 秒，用甩的" score="76" stars="★★☆" />
-      <QRow name="只彎到 112°，剛好算一下" score="78" stars="★★☆" />
-      <QRow name="中途停一次" score="85" stars="★★☆" />
-      <QRow name="又快又淺" score="61" stars="★☆☆" />
+      <div style={{ fontFamily: 'var(--osd-font-display)', fontSize: 40, fontWeight: 700, marginBottom: 10 }}>依總分給星等</div>
+      <StarTier stars="★★★" range="90 分以上" desc="動作完整、節奏平穩" eg="例：標準動作 100" />
+      <StarTier stars="★★☆" range="75–89 分" desc="大致到位，有一項要加強" eg="例：中途停一次 85、用甩的 76" />
+      <StarTier stars="★☆☆" range="75 分以下" desc="幅度或節奏還要再練" eg="例：又快又淺 61" />
     </Card>
   </Frame>
 );
@@ -3357,16 +3351,16 @@ CPU 平均 15% 到 25%，連續訓練 30 分鐘大約耗電 10%，不會過熱�
 所以我們用舉手開始。判斷很簡單：手腕比肩膀高 30 像素以上，手腕也沒有比手肘低超過 20 像素，代表手臂是舉起來的，就算舉手。同一隻手持續累計時間，達到 1.5 秒就自動開始；中間放下或換手，計時歸零。
 畫面上會有一條進度條，讓使用者知道還要撐多久。（約 35 秒）`,
   `接著是計次。角度軸切成三區：彎曲區、中間地帶、伸直區。以半蹲起為例，彎曲 110 度、伸直 165 度、容許 16 度，所以 126 度以內是彎曲區，149 度以上是伸直區。規則很單純：到過彎曲區，再進入伸直區的那一刻，算一下。
-難的是雜訊，所以加了三道防線。第一是遲滯：進彎曲區要到 126 度，離開卻要超過 130 度，角度剛好卡在門檻上抖，不會被當成來回。第二是確認：連續兩格都在新區域才算換區，單一格的突波不算。第三是最短間隔，兩次計次至少隔 600 毫秒。
+難的是雜訊，所以加了三道防線。第一是遲滯：進彎曲區要到 126 度，離開卻要超過 130 度，角度剛好卡在門檻上抖，不會被當成來回。第二是確認：連續兩張圖片都在新區域才算換區，只有單一張的突波不算。第三是最短間隔，兩次計次至少隔 600 毫秒。
 還有一種情況：有在做，但沒彎到目標就站回來。只要走過中間地帶四成以上、持續 0.4 秒以上，就記成一次「嘗試」，不計次，但會列入品質評分，並用語音提醒「幅度不足」。（約 65 秒）
 補充（投影片上已拿掉，用說的）：以半蹲起為例：flexed 110°、extended 165°、tol 16°，所以彎曲區 ≤ 126°、伸直區 ≥ 149°，斜線是 4° 的遲滯帶。`,
   `以前的品質分數只看有效和無效次數的比例，而舊版的無效次數其實一直記不到，結果分數幾乎都是 100。現在每一下拆成四個分項來評。
 活動度占四成，看處方要求的角度範圍，這一下涵蓋了多少，留 5 度誤差，因為姿態估計本身就有幾度誤差。節奏看去程和回程各花多久，單程一秒以上滿分，太快代表在甩。平順度用 SPARC，把速度曲線轉到頻域看有多複雜，一氣呵成大約是負 1.4，中途停頓就會變差。軀幹穩定看身體有沒有跟著歪，只評軀幹應該不動的三個動作。
-總分是活動度比例乘上四項的加權平均，所以只做一半幅度，再平順也只拿一半左右，也沒有保底分。右邊是合成資料的結果：標準動作 100 分，用甩的 76、只彎到 112 度 78、又快又淺 61。
+總分是活動度比例乘上四項的加權平均，所以只做一半幅度，再平順也只拿一半左右，也沒有保底分。右邊是總分換成星等的規則：90 分以上三顆星，75 到 89 分兩顆星，75 分以下一顆星，最少也有一顆星，讓長輩一眼看懂今天做得怎樣。用合成資料試：標準動作 100 分拿三顆星，用甩的 76、只彎到 112 度 78 都是兩顆星，又快又淺 61 只有一顆星。
 疲勞偵測照舊：後三下的間隔比前三下慢 1.7 倍以上，就用語音問要不要休息。這些門檻都是工程預設，還需要治療師幫忙校正。（約 80 秒）
-補充（投影片上已拿掉，用說的）：整場取量得清楚、做完的每一下平均，沒有保底分；★★★ ≥ 90、★★ ≥ 75。
+補充（投影片上已拿掉，用說的）：整場取量得清楚、做完的每一下平均，沒有保底分；沒彎到位的「嘗試」也算進平均，會把分數往下拉。
 補充（投影片上已拿掉，用說的）：軀幹穩定只評膝屈伸、坐姿膝伸直、肩外展；各項門檻是工程預設值，還沒有臨床校正。
-補充（投影片上已拿掉，用說的）：右表是合成資料，膝關節每種做 6 下。
+補充（投影片上已拿掉，用說的）：右邊的例子是合成資料，膝關節每種做 6 下。
 補充（投影片上已拿掉，用說的）：疲勞偵測照舊：後 3 下的間隔超過前 3 下的 1.7 倍，就用語音問要不要休息。`,
   `合成資料之外，我們也在真人身上量過角度準不準。
 我們找了 5 位身高 155 到 175 公分、體型不同的受測者，做坐到站、肩關節外展和坐姿膝伸直三個動作。
